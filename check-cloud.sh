@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Name the skills whose claude.ai copy is stale — the ZIPs that need re-uploading.
 #
-# What claude.ai actually has is read from ~/.claude/skills/synced/, where Claude Code (signed in
+# What claude.ai actually has is read from ~/.claude/skills/synced/ (under $CLAUDE_CONFIG_DIR
+# instead of ~/.claude when that is set), where Claude Code (signed in
 # with the same claude.ai account) downloads the account's skills. Each repo skill is hashed and
 # compared with its synced counterpart:
 #   needs re-upload  — a synced copy exists and its contents differ
@@ -17,7 +18,8 @@
 # Local copies are not its business either: install.sh and /setup own the symlinks.
 #
 # Usage: ./check-cloud.sh [--synced DIR | --fingerprints]
-#   --synced DIR     compare against this folder instead of the default synced location
+#   --synced DIR     compare against this folder instead of the default synced location; unlike
+#                    the default, a DIR with no synced skills in it is an error, not a fallback
 #   --fingerprints   skip the synced folder and compare against dist/fingerprints.tsv
 # Exit: 0 nothing needs re-uploading, 1 something does, 2 the check could not run.
 set -euo pipefail
@@ -26,6 +28,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FINGERPRINTS="${REPO_DIR}/dist/fingerprints.tsv"
 SYNCED_ROOT="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/skills/synced"
 mode=synced
+explicit_synced=no
 
 # shellcheck source=skill-hash.sh
 . "${REPO_DIR}/skill-hash.sh"
@@ -34,26 +37,29 @@ die() { echo "error: $*" >&2; exit 2; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --synced) [ $# -ge 2 ] || die "--synced needs a directory"; SYNCED_ROOT="$2"; shift 2 ;;
+    --synced) [ $# -ge 2 ] || die "--synced needs a directory"; SYNCED_ROOT="$2"; explicit_synced=yes; shift 2 ;;
     --fingerprints) mode=fingerprints; shift ;;
     -h|--help) sed -n '2,/^set -euo/{/^set -euo/d;s/^# \{0,1\}//;p;}' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) die "unknown argument: $1 (try --help)" ;;
   esac
 done
 
-# The synced folder holds one directory per account, with a `.bucket-<name>` marker beside the one
-# in use, and the skills one level further down:
-#   synced/.bucket-<org>_<account>
-#   synced/<org>_<account>/manifest.json
-#   synced/<org>_<account>/<skill>/SKILL.md
-# Measured 2026-12-02 on Claude Code 2.1.334 in a claude.ai cloud session; not yet measured on a
-# Mac. A folder that already holds manifest.json is taken to be the account folder itself, so
-# --synced accepts either level. Returns 1 when there is nothing synced, 2 when it is ambiguous —
-# the caller runs it in a subshell, so an exit here would only end that.
+# The synced folder, as observed once — 2026-12-02, Claude Code 2.1.334, a claude.ai cloud
+# session; not yet on a Mac:
+#   synced/.bucket-<uuid>_<uuid>          an empty file
+#   synced/<uuid>_<uuid>/manifest.json
+#   synced/<uuid>_<uuid>/<skill>/SKILL.md
+# That the folder is one per account, and that the marker names the one in use, are inferences
+# from that single sample. So a folder is accepted as the account folder when it holds
+# manifest.json or skills directly (which lets --synced name either level); otherwise the marked
+# folder, else the only subfolder holding a manifest.json. Returns 1 when there is nothing synced,
+# 2 when it is ambiguous — the caller runs it in a subshell, so an exit here would only end that.
 resolve_bucket() {
   local root="$1" marker name candidates=() d
   [ -d "${root}" ] || return 1
-  if [ -f "${root}/manifest.json" ]; then echo "${root}"; return 0; fi
+  if [ -f "${root}/manifest.json" ] || ls "${root}"/*/SKILL.md >/dev/null 2>&1; then
+    echo "${root}"; return 0
+  fi
   for marker in "${root}"/.bucket-*; do
     [ -e "${marker}" ] || continue
     name="${marker##*/.bucket-}"
@@ -61,7 +67,7 @@ resolve_bucket() {
   done
   if [ ${#candidates[@]} -eq 0 ]; then
     for d in "${root}"/*/; do
-      [ -d "${d}" ] && candidates+=("${d%/}")
+      [ -f "${d}manifest.json" ] && candidates+=("${d%/}")
     done
   fi
   case ${#candidates[@]} in
@@ -76,8 +82,9 @@ resolve_bucket() {
   esac
 }
 
-# When Claude Code last refreshed the synced copies, from manifest.json's lastUpdated (ms since
-# the epoch). A re-upload only shows here once Claude Code has synced again, so the date matters.
+# manifest.json's lastUpdated (ms since the epoch), read as when Claude Code last refreshed the
+# synced copies — an inference: on 2026-12-02 it matched the folder's mtime to the minute. A
+# re-upload only shows here once Claude Code has synced again, so the date matters.
 manifest_date() {
   local ms secs
   ms="$(grep -o '"lastUpdated"[[:space:]]*:[[:space:]]*[0-9]*' "$1/manifest.json" 2>/dev/null | grep -o '[0-9]*$' || true)"
@@ -95,6 +102,9 @@ if [ "${mode}" = synced ]; then
   status=0
   bucket="$(resolve_bucket "${SYNCED_ROOT}")" || status=$?
   [ "${status}" -ne 2 ] || exit 2
+  if [ "${status}" -ne 0 ] && [ "${explicit_synced}" = yes ]; then
+    die "no synced skills in ${SYNCED_ROOT} — check the path, or drop --synced to use the default"
+  fi
   if [ "${status}" -eq 0 ]; then
     echo "Comparing against the synced copies in ${bucket}"
     echo "(Claude Code last synced them $(manifest_date "${bucket}"); a re-upload shows here only after it syncs again.)"
@@ -128,8 +138,10 @@ for skill_md in "${REPO_DIR}"/*/SKILL.md; do
   else
     line="$(awk -F'\t' -v n="${name}" 'NR > 1 && $1 == n { print $2 "\t" $3; exit }' "${FINGERPRINTS}")"
     if [ -z "${line}" ]; then unknown+=("${name}"); continue; fi
-    there="${line%%$'\t'*}"
-    note=" (packaged ${line#*$'\t'})"
+    IFS="$(printf '\t')" read -r there packaged_at <<EOF_LINE
+${line}
+EOF_LINE
+    note=" (packaged ${packaged_at})"
   fi
 
   if [ "${here}" = "${there}" ]; then

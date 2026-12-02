@@ -1,10 +1,13 @@
+# shellcheck shell=bash
 # Sourced, never run: one definition of "a skill's contents" for package.sh and check-cloud.sh,
 # so a fingerprint written at package time and a hash taken at check time can only disagree when
 # the files do.
 #
-# The hash covers every regular file's relative path and bytes, and nothing else — not mode, not
-# mtime, not symlinks — because that is what survives the trip through a ZIP to claude.ai and back
-# down into ~/.claude/skills/synced/. `.DS_Store` is left out, as package.sh leaves it out of the ZIP.
+# The hash covers every file's relative path and bytes, and nothing else — not mode, not mtime —
+# because that is what survives the trip through a ZIP to claude.ai and back down into
+# ~/.claude/skills/synced/. A symlink is hashed as the file it points at, since package.sh's
+# `zip -r` follows it and stores the target. `*.DS_Store` is left out, as the ZIP leaves it out.
+# A filename containing a newline would hash wrongly; nothing in a skill is named that way.
 
 # sha256 of stdin, as bare hex. macOS ships `shasum`; most Linux ships `sha256sum`.
 _sha256() {
@@ -21,12 +24,14 @@ _sha256() {
 # skill_hash <dir> — one sha256 for the whole folder. Paths are sorted in the C locale so the
 # order, and the hash, are the same on a Mac and on Linux.
 skill_hash() {
-  local dir="$1" rel
+  local dir="$1" rel h
   [ -d "${dir}" ] || { echo "error: ${dir} is not a directory" >&2; return 1; }
   (
     cd "${dir}" || exit 1
-    find . -type f ! -name '.DS_Store' | LC_ALL=C sort | while IFS= read -r rel; do
-      printf '%s  %s\n' "$(_sha256 < "${rel}")" "${rel#./}"
+    find -L . -type f ! -name '*.DS_Store' | LC_ALL=C sort | while IFS= read -r rel; do
+      # A file that cannot be read must fail the hash, not quietly hash as empty.
+      h="$(_sha256 < "${rel}")" || exit 1
+      printf '%s  %s\n' "${h}" "${rel#./}"
     done
   ) | _sha256
 }

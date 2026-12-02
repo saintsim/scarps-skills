@@ -37,7 +37,10 @@ for skill_md in "${REPO_DIR}"/*/SKILL.md; do
   (cd "${REPO_DIR}" && zip -q -r "${DIST_DIR}/${name}.zip" "${name}" -x '*.DS_Store')
   # The hash is of the folder, not the ZIP: a ZIP carries timestamps, so two
   # packagings of identical files would never match.
-  printf '%s\t%s\t%s\n' "${name}" "$(skill_hash "${skill_dir}")" "${packaged_at}" >> "${FINGERPRINTS}"
+  # Hashed into a variable first so a failed hash stops the run under set -e,
+  # rather than vanishing inside printf's arguments as an empty fingerprint.
+  hash="$(skill_hash "${skill_dir}")"
+  printf '%s\t%s\t%s\n' "${name}" "${hash}" "${packaged_at}" >> "${FINGERPRINTS}"
   echo "packaged ${name}.zip"
   count=$((count + 1))
 done

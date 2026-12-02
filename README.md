@@ -269,11 +269,14 @@ This is weaker evidence: it knows what was zipped, not what was uploaded, so pac
 together. `--fingerprints` forces this route; `--synced <dir>` points the check at another synced
 folder.
 
-The synced layout — one folder per account under `synced/`, a `.bucket-<account>` marker beside
-the one in use, and the skills one level down beside a `manifest.json` — was measured on
-2026-12-02 on Claude Code 2.1.334 in a claude.ai cloud session, not yet on a Mac. If several
-account folders are there and no marker says which is in use, the check stops and asks for
-`--synced` rather than comparing against the wrong account.
+The synced folder is `~/.claude/skills/synced/`, or the same path under `$CLAUDE_CONFIG_DIR` when
+that is set. Its layout — a `<uuid>_<uuid>` folder holding a `manifest.json` and one folder per
+skill, with an empty `.bucket-<uuid>_<uuid>` file beside it — was observed once, on 2026-12-02 on
+Claude Code 2.1.334 in a claude.ai cloud session, not yet on a Mac. That the folder is per account
+and the marker names the one in use are inferences from that one sample, so if several such folders
+are there and no marker picks one, the check stops and asks for `--synced` rather than comparing
+against the wrong account. A `--synced` folder with no synced skills in it is an error, not a
+reason to fall back.
 
 It uploads nothing (Claude Code only ever downloads synced skills, so the upload stays manual) and
 ignores local copies, which `./install.sh` and `/setup` already own.
