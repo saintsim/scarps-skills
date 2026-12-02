@@ -178,7 +178,7 @@ cloud sessions load skills from different sources.
 | Where you work | Install route | Picks up `git pull` automatically |
 | --- | --- | --- |
 | Local Claude Code (terminal, desktop) | `./install.sh` — symlinks into `~/.claude/skills/` | Yes |
-| Cloud sessions (Claude Code on the web, Claude mobile app, `claude --cloud`) | `./package.sh`, then upload the ZIPs to claude.ai | No — re-upload after edits |
+| Cloud sessions (Claude Code on the web, Claude mobile app, `claude --cloud`) | `./package.sh`, then upload the ZIPs to claude.ai | No — re-upload after edits; `./check-cloud.sh` names which |
 
 ### Local machines
 
@@ -240,6 +240,43 @@ enabled; custom skills are per-user and can't be managed org-wide.
 > **Re-upload after changes.** Unlike the local symlinks, an uploaded ZIP is a snapshot.
 > Edit a `SKILL.md` and push, and cloud sessions keep running the old copy until you
 > re-run `./package.sh` and upload again.
+
+#### Which ZIPs need re-uploading
+
+```sh
+./check-cloud.sh
+```
+
+It names the skills whose copy on claude.ai differs from this repo. What claude.ai actually has is
+read from `~/.claude/skills/synced/`, where Claude Code (v2.1.273 or later, signed in with the same
+claude.ai account) downloads the account's skills; each repo skill is hashed — every file's path
+and bytes — and compared with its synced counterpart. Three lists:
+
+| List | Means |
+| --- | --- |
+| **Needs re-upload** | a synced copy exists and its contents differ — run `./package.sh` and upload that ZIP |
+| **Cannot tell** | no synced copy — turned off on claude.ai, or never uploaded. Never counted as needing re-upload on that alone |
+| **Up to date** | the contents match |
+
+It exits `0` when nothing needs re-uploading, `1` when something does, and `2` when it could not
+run. The synced copies are only as fresh as Claude Code's last sync, which the check prints, so a
+ZIP you have just uploaded keeps showing as stale until Claude Code syncs again.
+
+**With no synced folder on the machine** — sync turned off, or Claude Code never signed in there —
+it falls back to `dist/fingerprints.tsv`, which `./package.sh` writes beside the ZIPs: one line per
+skill packaged, with its hash and the time. Edit a skill after packaging and the check names it.
+This is weaker evidence: it knows what was zipped, not what was uploaded, so package and upload
+together. `--fingerprints` forces this route; `--synced <dir>` points the check at another synced
+folder.
+
+The synced layout — one folder per account under `synced/`, a `.bucket-<account>` marker beside
+the one in use, and the skills one level down beside a `manifest.json` — was measured on
+2026-12-02 on Claude Code 2.1.334 in a claude.ai cloud session, not yet on a Mac. If several
+account folders are there and no marker says which is in use, the check stops and asks for
+`--synced` rather than comparing against the wrong account.
+
+It uploads nothing (Claude Code only ever downloads synced skills, so the upload stays manual) and
+ignores local copies, which `./install.sh` and `/setup` already own.
 
 Two routes that look like alternatives but aren't worth using here:
 
