@@ -2,9 +2,9 @@
 # Name the skills whose claude.ai copy is stale — the ZIPs that need re-uploading.
 #
 # What claude.ai actually has is read from ~/.claude/skills/synced/ (under $CLAUDE_CONFIG_DIR
-# instead of ~/.claude when that is set), where Claude Code (signed in
-# with the same claude.ai account) downloads the account's skills. Each repo skill is hashed and
-# compared with its synced counterpart:
+# instead of ~/.claude when that is set), where Claude Code, signed in with the same claude.ai
+# account, downloads the account's skills. Each repo skill is hashed and compared with its synced
+# counterpart:
 #   needs re-upload  — a synced copy exists and its contents differ
 #   cannot tell      — no synced copy: turned off on claude.ai, or never uploaded. Never reported
 #                      as needing re-upload on that evidence alone.
@@ -126,11 +126,11 @@ for skill_md in "${REPO_DIR}"/*/SKILL.md; do
   [ -e "${skill_md}" ] || continue
   skill_dir="$(dirname "${skill_md}")"
   name="$(basename "${skill_dir}")"
-  here="$(skill_hash "${skill_dir}")"
+  here="$(skill_hash "${skill_dir}")" || die "could not hash ${skill_dir}"
 
   if [ "${mode}" = synced ]; then
     if [ -d "${bucket}/${name}" ]; then
-      there="$(skill_hash "${bucket}/${name}")"
+      there="$(skill_hash "${bucket}/${name}")" || die "could not hash ${bucket}/${name}"
       note=""
     else
       unknown+=("${name}"); continue
