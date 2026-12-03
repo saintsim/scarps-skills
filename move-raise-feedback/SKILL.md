@@ -49,7 +49,7 @@ In the **backend repo** (use `git -C <backend>`):
 2. Copy the feedback file to `<backend>/docs/client-feedback/<YYYY-MM-DD>-<client>-<slug>.md` (fix any relative links so they resolve from the backend repo).
 3. Commit — subject e.g. `docs(client-feedback): <client> feedback — <topic>`; British-English body; end with:
    ```
-   Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+   Co-Authored-By: Claude <noreply@anthropic.com>
    ```
 4. Push `-u`, then open a **draft** PR in `MoveIt-API`:
    ```sh
