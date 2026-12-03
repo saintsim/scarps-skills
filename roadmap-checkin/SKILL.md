@@ -5,12 +5,17 @@ user-invocable: true
 allowed-tools: Bash, Read, Grep, Glob, AskUserQuestion, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__add_issue_comment, mcp__github__list_pull_requests, mcp__github__search_pull_requests
 ---
 
-A session that picked an item up before the roadmap moved to issues has no start comment, so
-nothing on any machine knows the item is in hand. This posts that comment, once, with the real
+A session that has an item in hand but never announced it — a pick-up made by hand, one raised by
+`/roadmap-new` for work already going on, or one teleported to a Mac — has no current start comment,
+so nothing on any machine knows where the item is. This posts that comment, once, with the real
 state of the work as its paragraph, and marks the item accordingly. It does **not** build
 anything — `/roadmap-item` does that.
 
-**GitHub access:** the `mcp__github__*` tools if available (the web), else `gh` on a Mac. If neither
+**GitHub access:** the `mcp__github__*` tools where they are loaded, else `gh`. On a cloud session
+`gh issue …` and `gh pr …` go through GraphQL and are refused with HTTP 403 (`gh issue list`
+measured 2026-12-03, with no `mcp__github__*` tools loaded), while `gh api` on REST paths
+works: there, run each `gh issue` or `gh pr` command below as its REST call on
+`repos/<owner>/<repo>/issues/<N>` (and its `/comments` and `/labels`) or `…/pulls`. If none of these
 works, **print the exact comment text and ask the user to post it.**
 
 ## 1. Work out the item
@@ -187,7 +192,9 @@ gh label create intent:now --color d93f0b --description 'intent: now — in hand
 gh label create in-progress --color 0e8a16 --description 'a session has this item in hand' 2>/dev/null || true
 ```
 
-The web MCP server has no label-create call: if the edit then fails for a missing label, **say which
+The web MCP server has no label-create call; on a cloud session create a missing label over REST
+instead (`gh api repos/<owner>/<repo>/labels -f name=<label> -f color=<hex> -f description=<text>`).
+If the edit then still fails for a missing label, **say which
 one and ask the user to add it** rather than dropping it and leaving a start comment nothing
 corroborates. An item already carrying `intent:now` needs no change to it; say so rather than
 claiming an edit.
