@@ -342,11 +342,11 @@ instead.
 Commit on the branch, then **stop** and report: the **item** (number, alias, title, what it asked
 for) and **branch**; **what changed**, by file or area; **verification** — every command and its
 actual result, and anything you couldn't run; **how to try it**; **decisions and open points**; and
-**what happens next** — on their go-ahead `/ship` opens the draft PR, `/review-loop` then reviews
+**what happens next** — on their go-ahead `/ship-now` opens the draft PR, `/review-loop` then reviews
 what is on it, and the Delivered comment lands last; and — on a Mac — that "don't wait for me to
 test" runs straight through next time.
 
-Do **not** run `/ship` or `/review-loop` yet — the evidence must describe the code that ships. If
+Do **not** run `/ship-now` or `/review-loop` yet — the evidence must describe the code that ships. If
 the user reports a problem, fix it on the same branch, re-verify, and hand back again — the gate
 repeats; the skill does not restart.
 
@@ -357,7 +357,7 @@ Reached on the owner's go-ahead at Gate 2, or straight from §8's commit when th
 Never "shall I ship?" and never "shall I push the review's fixes?": both answers are already
 written below.
 
-**`/ship` runs first, then `/review-loop`.** The order is deliberate: shipping first puts the work
+**`/ship-now` runs first, then `/review-loop`.** The order is deliberate: shipping first puts the work
 on a **draft** PR, so the reviewer reads the same diff a human would, the evidence and the review
 both hang off something with a URL, and a session that dies mid-review leaves the code pushed rather
 than stranded in a working tree. The draft PR is the point — nothing is ready for review until the
@@ -366,17 +366,17 @@ loop is clean, and nobody merges a draft. On a cloud session in a repo whose def
 so the repo's check runs on reviewed code; everywhere else, a Mac included, it stays a draft. Either
 way **nothing here merges**.
 
-1. **`/ship`** — re-lints, updates docs, commits, pushes and opens the **draft** PR. `/ship` §8
+1. **`/ship-now`** — re-lints, updates docs, commits, pushes and opens the **draft** PR. `/ship-now` §8
    owns the title (it mirrors the commit subject); do not impose one here, and never a hardcoded
    project prefix — `Sidebar:` is that repo's convention, not every repo's. The body carries
    **`Refs #41`** — **never `Closes`, `Fixes` or `Resolves`**: a merge must not close an issue;
    that is automation writing intent. Capture the URL.
-   **`/ship` §8 then names the PR on the issue** in one unmarked comment,
+   **`/ship-now` §8 then names the PR on the issue** in one unmarked comment,
    `**Draft pull request:** <url> — <title>`, so that from this point the issue leads to its PR,
    even if the review loop runs long. **Check that it did**: read the issue's comments for this
    PR's **full URL**, `https://github.com/<owner>/<repo>/pull/<n>`. A bare `#<n>` doesn't count,
    and nor does a comment naming an earlier PR, since an item can have several. A cloud session's
-   `/ship` may be a snapshot older than that step, so assume nothing about which version is
+   `/ship-now` may be a snapshot older than that step, so assume nothing about which version is
    installed. If no comment carries the URL, post that line yourself. If it cannot be posted,
    print it and ask the user to post it.
 
@@ -386,8 +386,8 @@ way **nothing here merges**.
      tell which one it is, stop and ask. Never clone over a directory that already exists.
    - **Branch there without the item's number.** Don't name it `<N>-…`: a board resolving
      branches by convention would credit it to that repo's own issue `<N>`. Name it from the
-     change, as `/ship` §4 would.
-   - **Run `/ship` from that checkout, naming the item in the long form**, `<owner>/<repo>#<N>`
+     change, as `/ship-now` §4 would.
+   - **Run `/ship-now` from that checkout, naming the item in the long form**, `<owner>/<repo>#<N>`
      for this item. Its §7 then writes `Refs <owner>/<repo>#<N>` and posts the *Draft pull
      request* comment on this item's issue. Without the long form it falls to the branch, or to
      that repo's own `.roadmap`, and attaches the PR to the wrong item or to none.
@@ -396,7 +396,7 @@ way **nothing here merges**.
    shortcut the loop. Scope it at the PR's own diff (`git diff origin/<default-branch>...HEAD`), and
    tell it the PR URL so its findings and the PR agree. **Each round's fixes are committed and
    pushed as that round ends**, once the repo's lint and tests pass — not saved up for the end — so
-   nothing is lost if the session dies and the PR shows the loop converging. Do not run `/ship` a
+   nothing is lost if the session dies and the PR shows the loop converging. Do not run `/ship-now` a
    second time to do it: the PR exists, and a plain `git push` updates it. Anything the loop defers
    goes into the Delivered comment, not silently away. **Leave the PR a draft** — a clean verdict is
    not a human's approval — **unless this is a cloud session (`surface: web`, §2) and the repo opts

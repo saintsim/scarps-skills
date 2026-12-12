@@ -65,6 +65,6 @@ In the **backend repo** (use `git -C <backend>`):
 **Never create git hooks.** Never operate in a detached HEAD in either repo.
 
 ### 4. Report
-- Client id + the client-side feedback file written (note it's **uncommitted** — ship it with the client's own work via `/ship`).
+- Client id + the client-side feedback file written (note it's **uncommitted** — ship it with the client's own work via `/ship-now`).
 - The backend branch + **draft PR URL**, flagged as **awaiting the backend author's review** (they merge it in, then answer via `/move-answer-feedback`).
 - Scoreboard rows added/updated.

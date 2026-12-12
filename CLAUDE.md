@@ -38,10 +38,10 @@ reads the state — so there is no `intent:done`: a fifth value would duplicate 
 creating in every repo these skills touch, and be wrong the first time the two disagreed. An open
 item with no intent is still a validation finding; a closed one is simply finished.
 
-**Ship before review.** `/roadmap-item` runs `/ship` first, so `/review-loop` reads the diff on a
+**Ship before review.** `/roadmap-item` runs `/ship-now` first, so `/review-loop` reads the diff on a
 pushed **draft** PR rather than a working tree. **Each review round is committed and pushed as it
 ends**, once the round's checks pass — nothing is held back to the end, so a session that dies
-mid-loop loses nothing and the PR shows the rounds converging. A second `/ship` run is never how
+mid-loop loses nothing and the PR shows the rounds converging. A second `/ship-now` run is never how
 they get there — the PR already exists, and a plain push updates it; never an amend, rebase or
 force-push, which rewrites what the reviewer and the PR are both reading. Before each round it
 merges in the latest default branch if the branch is behind — a merge, for the same reason — so
@@ -51,7 +51,7 @@ the reviewer reads the diff that would merge.
 change on the machine that built it. On claude.ai or the phone app there is nothing local to try,
 and the owner reads the work on its PR once it is reviewed — so a cloud session skips the gate and
 hands over a reviewed draft PR, and `/review-loop` itself ends by putting the reviewed code on a
-draft PR (pushing, or running `/ship` when there is none) on every surface — then, on a cloud
+draft PR (pushing, or running `/ship-now` when there is none) on every surface — then, on a cloud
 session in an opted-in repo, marking it ready (*Conventions*). **Neither ever asks whether to ship
 or push**: those questions have one answer, and asking only parks the session.
 
@@ -92,7 +92,7 @@ exception: on a cloud session, in a repo whose default branch's `.roadmap` says
 `verify: ready-for-review`, `/review-loop` marks its PR ready after the clean verdict and the final
 push, so the repo's ready-for-review check runs on reviewed code, and a red check gets one fix
 before the PR goes back to draft. The rules live in `review-loop/SKILL.md` (*Ready for review*);
-`/ship` still opens drafts and watches nothing. A PR body says `Refs #N`, never `Closes` — a merge
+`/ship-now` still opens drafts and watches nothing. A PR body says `Refs #N`, never `Closes` — a merge
 closing an issue is automation writing intent.
 
 **British English** in prose. Comment the *intent* — why this shape, not what the line does.
