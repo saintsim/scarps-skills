@@ -20,7 +20,7 @@ runs on disk, **the disk wins** — and say so.
   commenting out a test, no loosening an assertion to fit the wrong answer, no lint rule disabled to
   silence a violation. If a test is genuinely wrong, fix the test *as a test* and say plainly that
   you changed the test rather than the code, and why.
-- **Do not commit, push, or open a PR.** Verification is not shipping — `/ship` does that, when the
+- **Do not commit, push, or open a PR.** Verification is not shipping — `/ship-now` does that, when the
   user asks for it. Respect the repo's own git conventions (many say a local run leaves committing
   to the developer).
 - **Do not launch the app**, and do not run the UI tests. `build`, `build-for-testing` and the unit

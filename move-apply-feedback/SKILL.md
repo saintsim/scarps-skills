@@ -1,6 +1,6 @@
 ---
 name: move-apply-feedback
-description: MoveIt ecosystem — pull the backend's latest reply to this client and act on it. Run from a client repo (iOS MoveIt, or the standalone web-desk app). Finds the newest backend-response file for this client in the MoveIt-API checkout, copies it into the client repo as a record, reads it, implements the code changes it now enables/requests, updates the client's scoreboard, and drafts a reply back to the backend. Leaves shipping the code changes to /ship.
+description: MoveIt ecosystem — pull the backend's latest reply to this client and act on it. Run from a client repo (iOS MoveIt, or the standalone web-desk app). Finds the newest backend-response file for this client in the MoveIt-API checkout, copies it into the client repo as a record, reads it, implements the code changes it now enables/requests, updates the client's scoreboard, and drafts a reply back to the backend. Leaves shipping the code changes to /ship-now.
 user-invocable: true
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash
 ---
@@ -41,4 +41,4 @@ Work through the reply against the client's earlier asks:
 - The client-side changes made (grouped), and build/test status.
 - Scoreboard rows updated.
 - The drafted reply-back file.
-- **Next steps for the human:** run `/ship` to open a draft PR for the code changes; and when ready, `/move-raise-feedback` to deliver the reply-back to the backend. Do not ship or PR from here — that stays the user's call via `/ship`.
+- **Next steps for the human:** run `/ship-now` to open a draft PR for the code changes; and when ready, `/move-raise-feedback` to deliver the reply-back to the backend. Do not ship or PR from here — that stays the user's call via `/ship-now`.

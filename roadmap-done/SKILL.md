@@ -60,7 +60,7 @@ gh pr list --state all --head 41-<slug>               # or list_pull_requests wi
 
 the issue's own **Delivered comment** (`<!-- sidebar:delivered -->`), whose `**Pull request:**`
 line names the PR from the item's own branch and whose `**Other pull request:**` lines name the
-rest; and the issue's **`**Draft pull request:**` comments**, one per PR `/ship` opened, which
+rest; and the issue's **`**Draft pull request:**` comments**, one per PR `/ship-now` opened, which
 name a PR even when its review never finished. These two can name a PR in another repo: an item's
 work can need one, and that PR says `Refs <owner>/<repo>#41`, which neither search above finds.
 Read each candidate **in the repo its URL names** (`pull_request_read` with that owner and repo,

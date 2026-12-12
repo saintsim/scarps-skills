@@ -1,5 +1,5 @@
 ---
-name: ship
+name: ship-now
 description: Ship the current changes on GitHub — re-lint if a linter exists, update stale docs, branch if on the default branch, commit, push, and open a DRAFT pull request. Never runs a code review itself; it runs BEFORE /review-loop, so the reviewer reads a pushed draft PR, and hands straight on to /review-loop when that has not yet run over this change. Never watches CI — none runs on opening or on a push, and in a repo opted in to a ready-for-review check, that check is /review-loop's to mark ready and read, on a cloud session only. Never marks the PR ready for review itself and never merges — a human stays in the loop.
 user-invocable: true
 allowed-tools: Bash, Read, Grep, Glob, Edit, Skill, mcp__github__issue_read, mcp__github__add_issue_comment, mcp__github__create_pull_request, mcp__github__list_pull_requests, mcp__github__search_pull_requests
@@ -10,7 +10,7 @@ commit → push → open a **draft** PR → hand on to `/review-loop` if it has 
 run a code review here** — that is `/review-loop`'s job, not this skill's, whichever side of it you
 are on.
 
-**Shipping comes before review in the roadmap loop.** `/roadmap-item` runs `/ship` first so the
+**Shipping comes before review in the roadmap loop.** `/roadmap-item` runs `/ship-now` first so the
 review has a pushed draft PR to read rather than a working tree; the review's own fixes are then
 committed and pushed onto the same branch, which updates the PR. That is why a draft PR is the
 output and never a ready-for-review one: it exists precisely so unreviewed code has somewhere safe
@@ -165,7 +165,7 @@ carry on without a reference.
 gh pr list --head "$(git branch --show-current)" --state open    # or list_pull_requests
 ```
 
-An **open PR already on this branch** — the usual case when review fixes follow a first `/ship` — is
+An **open PR already on this branch** — the usual case when review fixes follow a first `/ship-now` — is
 the one to keep: the push in §6 has already updated it. Do not open a second, do not close and
 reopen it, and do not mark it ready. Refresh the body only if the change makes it wrong, say in the
 report that you updated an existing PR, then skip straight to *Then name the PR on the item*
@@ -200,7 +200,7 @@ gh pr create --draft --base <default-branch> --title "<title>" --body "<body>"
     🤖 Generated with [Claude Code](https://claude.com/claude-code)
     ```
 - If `gh` is missing or unauthenticated and no alternative GitHub tooling exists here, stop and tell
-  the user to run `! gh auth login` (the `!` prefix runs it in-session), then re-run `/ship`.
+  the user to run `! gh auth login` (the `!` prefix runs it in-session), then re-run `/ship-now`.
 - **Do not** mark the PR ready for review — that is `/review-loop`'s, after a clean verdict, and
   only on a cloud session in an opted-in repo — and **do not** merge it.
 
@@ -244,7 +244,7 @@ saintsim/scarps-skills#25):
 repos, and it isn't what this shape or the Delivered comment writes. On a newly opened PR the read
 finds nothing, so you post. On an existing PR it usually finds the earlier comment, so you post
 nothing, because one comment per review round is noise. But it can find none: the PR was opened by
-hand, by a `/ship` older than this step, or by a run whose post failed. Then post it now.
+hand, by a `/ship-now` older than this step, or by a run whose post failed. Then post it now.
 
 **An item can have more than one PR**: one that replaces a PR closed without merging, one from a
 later pick-up, work split across branches, or a PR in another repo. Each gets its own comment,
@@ -272,10 +272,10 @@ is the local lint/build/test result already in the PR body, and the review is th
    report and run nothing further — from `/review-loop`, running it again would loop.
 2. **`/review-loop` has already reached its verdict over this change in this session**, and nothing
    has been committed since except its own fixes → do not run it again; report and stop.
-3. **Otherwise** — `/ship` invoked on its own over unreviewed work, or new changes committed after
+3. **Otherwise** — `/ship-now` invoked on its own over unreviewed work, or new changes committed after
    the last review's verdict → run **`/review-loop`** now over the draft PR this step just opened or
    updated. It commits and pushes each round to the same branch, so the PR updates by itself; never
-   run `/ship` again to carry its fixes.
+   run `/ship-now` again to carry its fixes.
 
 If `/review-loop` is not installed here, say so in the report and tell the user to run it over the
 draft PR — never skip the review silently.

@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Loop an independent Fable sub-agent code review and fix cycle until Fable judges the changes clean and good to ship. Fable reviews only; you fix every finding; the same sub-agent re-reviews; repeat until clean. Each round first merges in the latest default branch if the branch is behind. Then the reviewed code goes on a draft PR without asking — pushed to the PR it was reviewed on, or shipped with /ship when there was none — and, only on a cloud session in a repo whose `.roadmap` opts in with a `verify` line set to `ready-for-review`, the PR is marked ready so its check runs, and a red check gets one bounded fix. Never merges. Findings too big to fix now are recorded — as a `deferred`-labelled issue where the project's roadmap is issues, else in its deferred-review log — never silently ignored.
+description: Loop an independent Fable sub-agent code review and fix cycle until Fable judges the changes clean and good to ship. Fable reviews only; you fix every finding; the same sub-agent re-reviews; repeat until clean. Each round first merges in the latest default branch if the branch is behind. Then the reviewed code goes on a draft PR without asking — pushed to the PR it was reviewed on, or shipped with /ship-now when there was none — and, only on a cloud session in a repo whose `.roadmap` opts in with a `verify` line set to `ready-for-review`, the PR is marked ready so its check runs, and a red check gets one bounded fix. Never merges. Findings too big to fix now are recorded — as a `deferred`-labelled issue where the project's roadmap is issues, else in its deferred-review log — never silently ignored.
 user-invocable: true
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash, Agent, SendMessage, Skill, mcp__github__update_pull_request, mcp__github__pull_request_read, mcp__github__actions_list, mcp__github__get_job_logs, mcp__claude-code-remote__subscribe_pr_activity, mcp__claude-code-remote__unsubscribe_pr_activity, mcp__claude-code-remote__send_later, mcp__claude-code-remote__delete_trigger
 ---
@@ -36,7 +36,7 @@ is the common case — review the **PR's own diff**, `git diff origin/<default-b
 say which PR you are reviewing. Three rules follow from the code being pushed:
 
 - **Every fix has to reach the PR, at the end of every round** — not once the loop goes clean.
-  Commit on the same branch and push; a plain `git push` updates the PR. **Never run `/ship` to do
+  Commit on the same branch and push; a plain `git push` updates the PR. **Never run `/ship-now` to do
   it** — a PR already exists and a second run would try to open another. A fix that only ever
   existed in a working tree is a fix nobody reviewed and nobody merged, and a session that dies
   mid-loop takes every unpushed round with it.
@@ -83,7 +83,7 @@ Never guess `main`.
   Never commit the user's work just to make the update go through.
 - **On the default branch with local commits that have diverged from `origin`** — never merge
   into or rebase the default branch itself: that writes history onto the user's `main`. Say it
-  is behind and review as-is; `/ship` cuts a feature branch at the end (*When the loop ends*),
+  is behind and review as-is; `/ship-now` cuts a feature branch at the end (*When the loop ends*),
   and the next check, on that branch, merges `origin/$base` in under the first rule.
 - **A conflict** — resolve it when it is mechanical (both sides added neighbouring lines, a moved
   import); regenerate lockfiles and generated files with the repo's own tooling, never by hand.
@@ -266,29 +266,29 @@ its nits are fixed:
    ```
    **Uncommitted edits** to reviewed files → commit them first, in the round-commit shape (step 4
    of the self-review), staged by path. **Unpushed commits** → a plain `git push`. Say which you
-   did. Never `/ship` here — it would try to open a second PR.
+   did. Never `/ship-now` here — it would try to open a second PR.
 2. **It is not on a PR yet** — `/review-loop` run by hand over a working tree or local commits —
-   **snapshot the reviewed state first**, so you can tell afterwards what `/ship` itself changed:
+   **snapshot the reviewed state first**, so you can tell afterwards what `/ship-now` itself changed:
    ```sh
    git rev-parse HEAD > <scratch>/pre-ship.head
    git diff HEAD > <scratch>/pre-ship.patch   # the reviewed change to tracked files
    git ls-files --others --exclude-standard > <scratch>/pre-ship.untracked   # and its new files
    ```
-   Then invoke **`/ship`** with the **Skill** tool. It branches if needed, commits, pushes and
+   Then invoke **`/ship-now`** with the **Skill** tool. It branches if needed, commits, pushes and
    opens the **draft** PR, and it sees this loop's verdict and does not start another review.
    Afterwards compare `git diff "$(cat <scratch>/pre-ship.head)" HEAD` with the snapshot — a
    new file listed in `pre-ship.untracked` is reviewed code, not an addition — and **any hunk not
-   in the snapshot** is a lint or docs edit `/ship` made, which the reviewer has not
+   in the snapshot** is a lint or docs edit `/ship-now` made, which the reviewer has not
    read. Send exactly those hunks to the same reviewer as one more round, and commit and push its
    fixes like any round's, before you report — never a clean verdict over unreviewed changes. No
    difference → say so; that is a measurement, not an assumption.
 3. **Nothing was changed and nothing is unshipped** — a review of code already on the default
    branch that found nothing, say — there is nothing to ship; say so.
 
-**If `/ship` cannot run** — it is not installed here, the Skill tool is unavailable, or it stopped on
+**If `/ship-now` cannot run** — it is not installed here, the Skill tool is unavailable, or it stopped on
 one of its own hard rules (detached HEAD, a remote that is not GitHub, unrelated dirty changes, no
 GitHub access) — relay its reason in its own words, name the branch and every unpushed commit, and
-say what the user has to clear before running `/ship` over that branch. That is the report, not a
+say what the user has to clear before running `/ship-now` over that branch. That is the report, not a
 question — never ask whether to ship.
 
 **The safety cap is not a verdict**, so a loop that hit it does not ship anything new: push the
@@ -394,8 +394,8 @@ The steps:
 ### Waiting for the check — within a bound
 
 This is the one place these skills watch a check, and only because the owner built one to be read.
-`/ship` still watches nothing: the check runs on *ready for review*, never on the opening or the
-push `/ship` makes.
+`/ship-now` still watches nothing: the check runs on *ready for review*, never on the opening or the
+push `/ship-now` makes.
 
 **With `gh`**, start the watcher in this skill's directory, with `bash`, **as a background command
 whose timeout is above the bound** — 70 minutes (`4200000` ms) where the harness takes one, since
@@ -509,7 +509,7 @@ location the project's own conventions name, never a path this skill picks:
 3. **Neither** → `docs/deferred-review-items.md` at the repo root (create it and `docs/` if missing).
 
 **That log is often not in the repo you are reviewing.** When it isn't, the append is a separate
-change in that repo, and `/ship` will **not** carry it with the code branch: commit and push it there
+change in that repo, and `/ship-now` will **not** carry it with the code branch: commit and push it there
 on its own branch, from a worktree cut off a fresh fetch of that repo's default branch — never by
 `switch`ing a shared checkout, which would move another session's HEAD mid-edit. **One exception:** if
 this session is already going to open a PR against that repo, don't open a second; report the entries
@@ -542,7 +542,7 @@ When the loop converges (or hits the safety cap), report:
 6. **UI polish** — any polish Fable suggested and whether you applied it.
 7. **Build/tests** — final status, and anything that could not be executed in this environment.
 8. **Pushed** — the commit per round, the final head, and the **PR URL**, saying whether the
-   PR already existed or `/ship` opened it at the end (*When the loop ends*).
+   PR already existed or `/ship-now` opened it at the end (*When the loop ends*).
 9. **Ready for review** — skipped, saying why: a Mac, an environment §2 could not place, or the
    surface could not be measured; else the opt-in script's answer, and then one of: left a draft
    (not opted in, an unrecognised `verify:` value, no default branch, or no `ready_for_review`

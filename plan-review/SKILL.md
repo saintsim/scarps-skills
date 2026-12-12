@@ -228,7 +228,7 @@ location the project's own conventions name, never a path this skill picks:
 3. **Neither** → `docs/deferred-review-items.md` at the repo root (create it and `docs/` if missing).
 
 **That log is often not in the repo you are reviewing.** When it isn't, the append is a separate
-change in that repo, and `/ship` will **not** carry it with the code branch: commit and push it there
+change in that repo, and `/ship-now` will **not** carry it with the code branch: commit and push it there
 on its own branch, from a worktree cut off a fresh fetch of that repo's default branch — never by
 `switch`ing a shared checkout, which would move another session's HEAD mid-edit. **One exception:** if
 this session is already going to open a PR against that repo, don't open a second; report the entries
