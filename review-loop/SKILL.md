@@ -108,9 +108,8 @@ Spawn **one** Fable sub-agent with the **Agent** tool (`model: "fable"`,
 *same* agent via `SendMessage`, so it remembers its earlier findings and can tell you honestly
 whether anything changed.
 
-**Reasoning effort:** when the Fable model is **5.1 or newer**, run the reviewer at **medium**
-effort, not high — medium is enough for this loop and high burns far more tokens for no gain in
-review quality. On older Fable, keep the default effort.
+**Reasoning effort:** run the reviewer at **medium** effort (the Agent tool's `effort`), not high —
+medium is enough for this loop and high burns far more tokens for no gain in review quality.
 
 Write the reviewer a thorough, self-contained prompt — the more concrete (exact files, invariants to
 protect, specific suspicion targets), the fewer rounds the loop takes. Instruct it to:
@@ -339,7 +338,7 @@ It reads both answers from the **freshly fetched default branch**, never the wor
 session's own branch cannot opt itself in, and it reads the value as YAML would (quotes, a trailing
 comment, CRLF). Its first line decides:
 
-- **`NOT_OPTED_IN`** → leave the PR a draft and stop here, exactly as before.
+- **`NOT_OPTED_IN`** → leave the PR a draft and stop here.
 - **`UNRECOGNISED <value>`** → a `verify:` value this skill does not know, or the key spelt another
   way (`Verify:`): leave the PR a draft and say so in the report, naming what it found, so a typo
   does not read as a silent opt-out.

@@ -14,8 +14,12 @@ re-explain each time.
   because being told *work on #41* is the owner saying the item is current — not something read off
   a branch, a build or a merge. **It never writes `next`, `later` or `idea`, and never closes an
   issue.**
-- **GitHub access:** the `mcp__github__*` tools if available (the web), else `gh` on a Mac
-  (`gh issue view/list/comment/edit`, `gh api` for the rest). If neither works, **print the exact
+- **GitHub access:** the `mcp__github__*` tools where they are loaded, else `gh`
+  (`gh issue view/list/comment/edit`, `gh api` for the rest). On a cloud session `gh issue …` and
+  `gh pr …` go through GraphQL and are refused with HTTP 403 (`gh issue list` measured 2026-12-03,
+  with no `mcp__github__*` tools loaded), while `gh api` on REST paths works: there, run each as its
+  REST call on `repos/<owner>/<repo>/issues/<N>` (and its `/comments` and `/labels`) or `…/pulls`.
+  If none of these works, **print the exact
   comment text and ask the user to post it** — never skip a comment silently.
 
 ## Touch points
@@ -410,7 +414,7 @@ way **nothing here merges**.
    A cloud session's `/review-loop` may be a snapshot older than that section, so check its report
    says what happened to the check: if it says nothing and left the PR a draft, say so in the report
    and ask the owner to tap *Ready for review* — never skip it silently.
-3. **The Delivered comment** — what the roadmap PR used to carry, posted **after** the review's
+3. **The Delivered comment** — posted **after** the review's
    fixes — and any fix for a red check — are pushed, so the evidence describes the PR's final head.
    The body is not rewritten.
 
@@ -431,8 +435,8 @@ way **nothing here merges**.
    that the check was skipped and the PR left a draft, because a Mac verifies locally.
 
    **The PR has a line of its own, straight under the heading**, with the full URL and the PR's
-   title. It used to be the tail of the branch line, which made it the easiest thing on the
-   comment to miss. **Keep this order: the heading with the branch, then the PR line, then
+   title — at the tail of the branch line it is the easiest thing on the comment to miss.
+   **Keep this order: the heading with the branch, then the PR line, then
    everything else.** Sidebar's `parse_delivered_comment` (`sidebar/issues.py`) takes the
    **first** ``branch `…` `` after the marker as the branch, and the **first**
    `https://github.com/<owner>/<repo>/pull/<n>` as the PR. A PR title can contain either, so the

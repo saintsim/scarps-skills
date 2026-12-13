@@ -9,9 +9,8 @@ beside the one being edited.
 ## This repo is on the roadmap, and the three marks apply here too
 
 `.roadmap` says `kind: github-issues`, so items are this repo's own issues carrying the `roadmap`
-label. That file is new, and the reason it exists is the reason this section does: without it every
-roadmap skill stopped on sight, and a session changing the skills was invisible to any board by
-construction.
+label. Without that file every roadmap skill stops on sight, and a session changing the skills is
+invisible to any board by construction — which is why this section exists.
 
 **A session working an item says so on the item, in three marks and nowhere else.** Before it writes
 code it posts the `<!-- sidebar:start -->` comment, adds `in-progress`, and sets `intent:now`.

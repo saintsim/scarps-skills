@@ -52,9 +52,8 @@ Spawn **one** Fable sub-agent with the **Agent** tool (`model: "fable"`,
 *same* agent via `SendMessage`, so it remembers its earlier findings and can tell you honestly
 whether anything changed.
 
-**Reasoning effort:** when the Fable model is **5.1 or newer**, run the reviewer at **medium**
-effort, not high — medium is enough for this loop and high burns far more tokens for no gain in
-review quality. On older Fable, keep the default effort.
+**Reasoning effort:** run the reviewer at **medium** effort (the Agent tool's `effort`), not high —
+medium is enough for this loop and high burns far more tokens for no gain in review quality.
 
 Write the reviewer a thorough, self-contained prompt: the resolved scope, the authority documents by
 path, and any invariants specific to this repo. Instruct it to:
@@ -206,10 +205,10 @@ gh issue create --repo <owner>/<repo> --label deferred --title '<title>' --body-
 ```
 
 - **Title:** `[<category>] <subject> — <the finding, trimmed>`, about 90 characters. The category is
-  the one you gave the finding (`correctness`, `test-coverage`, `cleanup`, …), lower-cased.
+  the one you gave the finding (`schema`, `reference-integrity`, `ambiguity`, …), lower-cased.
 - **Body:** the finding as the reviewer described it, then **Why deferred** and **Suggested
-  follow-up**, then a line saying it is not roadmap work. `file:line` references stay relative to the
-  code repo, which is now the same repo.
+  follow-up**, then a line saying it is not roadmap work. `file:line` references are relative to
+  this repo.
 - **Never add an `intent:` label and never add `roadmap`.** A deferred finding is not work anyone has
   decided to do, and `intent` is hand-owned. A `deferred` issue carrying no `roadmap` label is
   invisible to the board by design, which is the whole point of the split.

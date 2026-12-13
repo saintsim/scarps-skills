@@ -8,7 +8,11 @@ allowed-tools: Bash, Read, Grep, Glob, AskUserQuestion, Skill, mcp__github__issu
 An item is a GitHub Issue on the repo you are standing in (`git remote get-url origin`); the
 `.roadmap` file must carry `kind: github-issues`, else say the repo is not on issues yet and stop.
 
-**GitHub access:** the `mcp__github__*` tools if available (the web), else `gh` on a Mac. If neither
+**GitHub access:** the `mcp__github__*` tools where they are loaded, else `gh`. On a cloud session
+`gh issue …` and `gh pr …` go through GraphQL and are refused with HTTP 403 (`gh issue list`
+measured 2026-12-03, with no `mcp__github__*` tools loaded), while `gh api` on REST paths
+works: there, run each `gh issue` or `gh pr` command below as its REST call on
+`repos/<owner>/<repo>/issues/<N>` (and its `/comments` and `/labels`) or `…/pulls`. If none of these
 works, **print the exact title, body and labels and ask the user to create it.**
 
 ## 1. Search for duplicates first
@@ -114,8 +118,9 @@ gh label create intent:now --color d93f0b --description 'intent: now — in hand
 gh label create in-progress --color 0e8a16 --description 'a session has this item in hand' 2>/dev/null || true
 ```
 
-On the web the MCP server has no label-create call: if the create then fails for a missing label,
-say so and ask the user to add it rather than dropping the label and filing an item the board
+The web MCP server has no label-create call; on a cloud session create a missing label over REST
+instead (`gh api repos/<owner>/<repo>/labels -f name=<label> -f color=<hex> -f description=<text>`).
+If the create then still fails for a missing label, say so and ask the user to add it rather than dropping the label and filing an item the board
 cannot see.
 
 ## 4. Create it

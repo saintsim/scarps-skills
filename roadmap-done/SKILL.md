@@ -30,7 +30,11 @@ grep -E '^kind:' "$(git rev-parse --show-toplevel)/.roadmap"  # must say github-
 A repo whose roadmap is Open-Road markdown records completion in its own paired roadmap PR
 (`roadmap-item`'s `after-go-ahead.md`), not here — say so and stop.
 
-**GitHub access:** the `mcp__github__*` tools if available (the web), else `gh` on a Mac. If neither
+**GitHub access:** the `mcp__github__*` tools where they are loaded, else `gh`. On a cloud session
+`gh issue …` and `gh pr …` go through GraphQL and are refused with HTTP 403 (`gh issue list`
+measured 2026-12-03, with no `mcp__github__*` tools loaded), while `gh api` on REST paths
+works: there, run each `gh issue` or `gh pr` command below as its REST call on
+`repos/<owner>/<repo>/issues/<N>` (and its `/comments` and `/labels`) or `…/pulls`. If none of these
 works, **print the exact close — issue, state reason, label to remove, comment text — and ask the
 user to apply it.**
 
@@ -136,7 +140,7 @@ with an item, and a closed item has nothing pending — the field has no value l
   label to say so. That is why there is no `intent:done` and this skill does not invent one: a fifth
   value would duplicate the state, have to be created in every repo these skills touch, and be wrong
   the first time the two disagreed.
-- **Leaving `intent:now` on is the failure being fixed here**, and it is what the item will be
+- **Leaving `intent:now` on is the failure this step prevents**, and it is what the item will be
   carrying: the pick-up put it there and delivery leaves it on deliberately, because until the close
   the item really is the current work. After the close it is finished work still claiming to be in
   hand, and every `label:intent:now` search keeps returning it.
