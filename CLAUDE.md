@@ -4,7 +4,8 @@ The skills themselves — one directory per skill, each with a `SKILL.md`, insta
 into `~/.claude/skills/` (`install.sh`, or `/setup`). The repo is the source of truth; the symlinks
 pick up edits automatically. Cloud sessions get per-skill ZIP snapshots instead, so a skill can be
 current on a Mac and stale on claude.ai — assume nothing about which sibling skills are installed
-beside the one being edited.
+beside the one being edited. `./check-cloud.sh` names the stale ones; the README's *Cloud sessions*
+section says how it decides.
 
 ## This repo is on the roadmap, and the three marks apply here too
 
