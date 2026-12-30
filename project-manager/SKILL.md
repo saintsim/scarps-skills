@@ -93,9 +93,9 @@ also returns:
 gh api 'repos/<owner>/<repo>/issues?labels=roadmap&state=open&per_page=100' \
   --jq '.[] | select(.pull_request | not) | [.number, .title] | @tsv'
 ```
- Where `.roadmap` names a markdown
-roadmap instead, read its items from the folder it points to. With no `.roadmap`, the project has no
-roadmap to watch; say so once.
+
+Where `.roadmap` names a markdown roadmap instead, read its items from the folder it points to. With
+no `.roadmap`, the project has no roadmap to watch; say so once.
 
 Worth reporting: an item `in-progress` whose start comment names a session that is no longer
 running, an `intent:now` item nobody has picked up, and a session working on a branch that names no
