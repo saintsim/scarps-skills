@@ -17,7 +17,9 @@ one AskUserQuestion. Call the slug's repo part, without the owner, the **project
 
 ## 1. Take up the role
 
-1. Read the project's own `CLAUDE.md` (the checkout's root, and `~/.claude/CLAUDE.md`). Its rules
+1. Read the project's own `CLAUDE.md` and `~/.claude/CLAUDE.md`. The project's is at the root of its
+   checkout: `git rev-parse --show-toplevel` where this session runs, when its `origin` is the slug;
+   else the `cwd` of one of its sessions (§2). Its rules
    bind the manager as they bind every session on the project, and it usually says how the project
    runs its tests, builds and reviews, which is what sessions will ask about.
 2. Take a first reading of the three things below, and report it to the owner in a few lines: what
@@ -46,11 +48,12 @@ order, and the first that answers is used:
    for p in json.load(sys.stdin)["projects"]:
        if p["repo_slug"] == slug:
            for s in p["sessions"]:
-               print(s["session_id"], s["state"], s.get("branch") or "-", s.get("title") or "-", sep="\t")' '<owner>/<repo>'
+               print(s["session_id"], s["state"], "needs you" if s["needs_you"] else "-",
+                     s.get("branch") or "-", s.get("title") or "-", sep="\t")' '<owner>/<repo>'
    ```
 
    Each row's `state` is the board's own mark (`asking`, `done`, `working`, `background`, `idle`,
-   `awaiting_merge`, `shipped`), and `needs_you` says whether it waits on the owner. The project's
+   `awaiting-merge`, `shipped`), and `needs you` in the third column says it waits on the owner. The project's
    `manager` field names the manager's session id. Trust these over your own reading of a
    transcript: they were decided on the board and the owner sees the same.
 2. **`claude agents --json`**, which lists every running session on this Mac with its `cwd`,
@@ -60,6 +63,9 @@ order, and the first that answers is used:
    origin`.
 3. Neither answers (a cloud session, no board, no `claude agents`): say so, and work from `ListAgents`
    alone, asking a peer which project it is on when that matters.
+4. **No `ListAgents` either** (a version without it, or a session not allowed it): say that this
+   session cannot see its peers, report what the board or `claude agents` gave, and leave the
+   talking to the owner.
 
 A session's **name** is what `ListAgents` and `SendMessage` know it by. Sidebar names a roadmap
 session after its item (`#241 Native app: a manager`), so the item number at the start of a name is
@@ -71,14 +77,23 @@ Where the checkout's `.roadmap` says `kind: github-issues`, the roadmap is the r
 carrying the `roadmap` label: intent is an `intent:now|next|later|idea` label, an item in hand
 carries `in-progress` and a `<!-- sidebar:start -->` comment naming the session and machine, and a
 closed issue is done or dropped. Read them with the `mcp__github__*` tools where they are loaded,
-else `gh`:
+else `gh` (and with neither, say that the roadmap and the pull requests cannot be read here, and
+watch the sessions alone):
 
 ```sh
 gh issue list -R <owner>/<repo> --label roadmap --state open --json number,title,labels --limit 100
 ```
 
-On a cloud session `gh issue …` is refused (GraphQL, HTTP 403); use `gh api
-repos/<owner>/<repo>/issues?labels=roadmap&state=open` there. Where `.roadmap` names a markdown
+On a cloud session `gh issue …` and `gh pr …` are refused (GraphQL, HTTP 403; measured 2026-12-03
+by `/roadmap-checkin`), while `gh api` on REST paths works. Quote the path, since `?` and `&` mean
+something to the shell, and drop the rows carrying a `pull_request` key, which the issues endpoint
+also returns:
+
+```sh
+gh api 'repos/<owner>/<repo>/issues?labels=roadmap&state=open&per_page=100' \
+  --jq '.[] | select(.pull_request | not) | [.number, .title] | @tsv'
+```
+ Where `.roadmap` names a markdown
 roadmap instead, read its items from the folder it points to. With no `.roadmap`, the project has no
 roadmap to watch; say so once.
 
@@ -92,14 +107,17 @@ open item.
 gh pr list -R <owner>/<repo> --state open --json number,title,isDraft,headRefName,mergeable,updatedAt
 ```
 
-(`gh api repos/<owner>/<repo>/pulls?state=open` on a cloud session.) Worth reporting: a PR that
+(`gh api 'repos/<owner>/<repo>/pulls?state=open&per_page=100'` on a cloud session, quoted as
+above.) Worth reporting: a PR that
 conflicts with its base, a draft whose session has gone, and a PR the owner has been asked to test
 or review.
 
 ## 3. Talking to other sessions
 
 `SendMessage` is a deferred tool in a session driven over stream-json, as Sidebar's app drives one:
-**load it first** with `ToolSearch` (`select:SendMessage`) when it is not already callable. Then:
+**load it first** with `ToolSearch` (`select:SendMessage`) when it is not already callable. With no
+`ToolSearch` and no `SendMessage`, this session cannot message its peers: print the message and the
+session it is for, and ask the owner to pass it on. Then:
 
 - `ListAgents` to see who is there, and copy a name exactly as its row prints it.
 - `SendMessage` with that name and a message that **stands on its own**: say that it comes from the
@@ -130,7 +148,8 @@ What to send, and what not to:
   owner decide.
 - **A manager does not build.** When the owner asks for work, hand it to a session (or ask the owner
   to start one), and raise anything new as an item with `/roadmap-new` for the owner to set the
-  intent of. Reading code to answer a question is fine; editing it is not the manager's job.
+  intent of (where that skill is not installed, write out the title and body and ask the owner to
+  raise it). Reading code to answer a question is fine; editing it is not the manager's job.
 - **Say what you measured and when.** A session's state is a snapshot: give its age ("asking, 9m"),
   and re-read rather than repeat a reading more than a few minutes old.
 - **British English.**
