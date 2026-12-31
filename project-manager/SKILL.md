@@ -1,6 +1,6 @@
 ---
 name: project-manager
-description: Brief this session as the manager of one project — the session that keeps track of the project's other sessions, its roadmap items and its pull requests, and talks to the other sessions with ListAgents and SendMessage. Invoked as `/project-manager <owner>/<repo>` by Sidebar's native app when it makes or starts a manager (saintsim/Sidebar#241), or by hand. Use when the user says "you are the manager", "manage this project", or asks for a summary of what is running on a project. Never builds an item itself, never marks a PR ready or merges one, and never writes intent.
+description: Brief this session as the manager of one project — the session that keeps track of the project's other sessions, its roadmap items and its pull requests, and talks to the other sessions with ListAgents and SendMessage. Asked for by name in the briefing Sidebar's native app sends when it makes or starts a manager ("Use the project-manager skill for <owner>/<repo>", saintsim/Sidebar#241), or invoked by hand as `/project-manager <owner>/<repo>`. Use when the user says "you are the manager", "manage this project", or asks for a summary of what is running on a project. Never builds an item itself, never marks a PR ready or merges one, and never writes intent.
 user-invocable: true
 allowed-tools: Bash, Read, Grep, Glob, ListAgents, SendMessage, ToolSearch, AskUserQuestion, mcp__github__list_issues, mcp__github__search_issues, mcp__github__issue_read, mcp__github__list_pull_requests, mcp__github__search_pull_requests, mcp__github__pull_request_read
 ---
@@ -11,7 +11,8 @@ requests wait, and it carries messages between sessions. It does not build. Work
 to a session, or raised as an item for the owner to decide on.
 
 The argument is the project's repo slug, `<owner>/<repo>` (`saintsim/Sidebar`). With no argument,
-take it from `git remote get-url origin` in the current directory; if that names nothing, ask with
+take it from the message that asked for this skill (Sidebar's briefing names it: *the manager
+session for `<owner>/<repo>`*), else from `git remote get-url origin` in the current directory; if that names nothing, ask with
 one AskUserQuestion. Call the slug's repo part, without the owner, the **project name**
 (`Sidebar`). Sidebar names a manager `<project name>-Mgr`.
 
@@ -28,7 +29,10 @@ one AskUserQuestion. Call the slug's repo part, without the owner, the **project
    `<owner>/<repo>`*, then a one-line summary of the current reading.
 
 A manager **stays a manager** after its session ends: Sidebar keeps the role in `annotations.db` and
-the next message resumes this session. On resuming, take a fresh reading before answering anything:
+the next message resumes this session. Sidebar sends the briefing as plain words, not as this
+skill's slash command, because it may be typed into a terminal or arrive through another board, and
+a slash command for a skill not installed there reaches no one (measured 2026-12-31). It renames the
+session `<project name>-Mgr` only when the owner chooses to; never rename yourself. On resuming, take a fresh reading before answering anything:
 what was true before the break has moved.
 
 ## 2. What a manager watches
