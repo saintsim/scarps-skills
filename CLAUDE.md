@@ -82,8 +82,9 @@ verbatim; the heading line and the paragraph under the block are prose and are n
   copying it, and carries only the Darwin line as its own fallback, since it ships alone.
 - **Examples get copied more reliably than rules get obeyed.** An example that contradicts the rule
   three paragraphs above it is a bug, not a typo. Keep worked examples consistent with the README.
-- **Say what was measured, and when.** A claim about an environment variable or a command's
-  behaviour belongs beside the date it was observed.
+- **Say what was measured, and when — in the PR, not the skill.** A skill states the fact about an
+  environment variable or a command's behaviour; the date and version it was observed at go in the PR
+  description or the commit message, where a maintainer checking for a stale claim will look.
 
 ## Conventions
 
