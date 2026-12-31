@@ -30,8 +30,7 @@ one AskUserQuestion. Call the slug's repo part, without the owner, the **project
 
 A manager **stays a manager** after its session ends: Sidebar keeps the role in `annotations.db` and
 the next message resumes this session. Sidebar sends the briefing as plain words, not as this
-skill's slash command, because it may be typed into a terminal or arrive through another board, and
-a slash command for a skill not installed there reaches no one (measured 2026-12-31). It renames the
+skill's slash command. It renames the
 session `<project name>-Mgr` only when the owner chooses to; never rename yourself. On resuming, take a fresh reading before answering anything:
 what was true before the break has moved.
 
@@ -40,7 +39,7 @@ what was true before the break has moved.
 ### Sessions
 
 **`ListAgents` names the peers but not their project**: each row has a name and a status, no
-directory (measured 2026-12-31, Claude Code 2.1.352). So the project is read from one of these, in
+directory. So the project is read from one of these, in
 order, and the first that answers is used:
 
 1. **Sidebar's board**, when one runs on this Mac:
@@ -88,8 +87,7 @@ watch the sessions alone):
 gh issue list -R <owner>/<repo> --label roadmap --state open --json number,title,labels --limit 100
 ```
 
-On a cloud session `gh issue …` and `gh pr …` are refused (GraphQL, HTTP 403; measured 2026-12-03
-by `/roadmap-checkin`), while `gh api` on REST paths works. Quote the path, since `?` and `&` mean
+On a cloud session `gh issue …` and `gh pr …` are refused (GraphQL, HTTP 403), while `gh api` on REST paths works. Quote the path, since `?` and `&` mean
 something to the shell, and drop the rows carrying a `pull_request` key, which the issues endpoint
 also returns:
 
@@ -128,10 +126,6 @@ session it is for, and ask the owner to pass it on. Then:
   `<project name>` manager, what you need, and why. The peer has none of your context.
 - A reply arrives as a message from that session, possibly much later. A cloud session may never
   reply at all; do not wait on one.
-
-Measured 2026-12-31 (Claude Code 2.1.352) from a session driven exactly as Sidebar's chat drives
-one: `ListAgents` listed 21 peers and named the session by its `/rename` name, and a `SendMessage`
-to a peer arrived in it as a cross-session message from that name.
 
 What to send, and what not to:
 
