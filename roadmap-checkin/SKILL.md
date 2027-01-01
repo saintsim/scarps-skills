@@ -44,7 +44,6 @@ gh pr list --head "$(git branch --show-current)" --state all       # or list_pul
 ```
 
 What is built, what remains, what is uncommitted or unpushed, and whether a PR exists and its URL.
-Read the repo, not memory.
 
 ## 3. Post the start comment, then add `in-progress` and `intent:now`
 
@@ -125,8 +124,8 @@ resume and still posts a new one.
 **`branch:` names the item's own branch, or is omitted entirely.** When the work is still on the
 default branch — usual for the `/roadmap-new` hand-off — **leave the key out**; never `branch: main`.
 
-**Teleported with `claude --teleport`?** The web start comment now points at a copy that has stopped
-moving. Check in from the Mac, and say in the paragraph that it was teleported from the web session.
+**Teleported with `claude --teleport`?** The web start comment now points at a stopped copy.
+Check in from the Mac, and say in the paragraph that it was teleported from the web session.
 
 Then the labels, in **one** edit. **Compose the target set from the labels you actually read** —
 everything the issue carries, minus any `intent:` label it carries, plus `in-progress` and
@@ -152,8 +151,8 @@ gh label create in-progress --color 0e8a16 --description 'a session has this ite
 The web MCP server has no label-create call; on a cloud session create a missing label over REST
 instead (`gh api repos/<owner>/<repo>/labels -f name=<label> -f color=<hex> -f description=<text>`).
 If the edit then still fails for a missing label, **say which one and ask the user to add it** —
-never drop it. An item already carrying `intent:now` needs no change; say so rather than claiming
-an edit.
+never drop it. An item already carrying both `intent:now` and `in-progress` needs no edit; say so
+rather than claiming one. Missing only `in-progress` → add just that.
 
 **`intent:now` is the only intent written here**, because the owner told this session to do the
 work. **Never write `intent:next`, `intent:later` or `intent:idea`, and never close the issue.**

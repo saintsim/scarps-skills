@@ -21,7 +21,7 @@ documents disagree with what actually runs on disk, **the disk wins** — and sa
 - **Do not commit, push, or open a PR.** Verification is not shipping; `/ship-now` does that.
 - **Do not launch the app**, and do not run the UI tests. `build`, `build-for-testing` and the unit
   suites only.
-- **Fix forward, minimally.** Repair what the failure needs; no refactoring or tidying.
+- **Fix forward, minimally.** Repair what the failure needs; no refactoring, tidying or widening scope.
 - **Read the repo's own conventions first** — `CLAUDE.md`, `README.md`, any `TESTING*.md` — for a
   required simulator, a known-bad runtime, or a gotcha that looks like an app defect.
 - **Run unattended.** Don't ask permission to lint, build, run tests, or fix your own breakage. Stop
