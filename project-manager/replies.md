@@ -11,9 +11,9 @@ context, then the closing line.
 
 | Icon | Label | For |
 | --- | --- | --- |
-| 🔀 | **Merge PR #N:** | a reviewed PR the owner should merge: what it does, in a few words, and the link |
+| 🔀 | **Merge PR #N:** | a reviewed PR for the owner to mark ready and merge: what it does, in a few words, and the link |
 | 🧪 | **Try it:** | a change the owner must try by hand: the steps |
-| ❓ | **Decide:** | one question, with your suggested answer |
+| ❓ | **Decide:** | one question, or a spec to answer or approve, with your suggested answer and its link |
 | 👀 | **Look:** | anything else that needs the owner: a screenshot to judge, something to read |
 
 Use only these four; they are the kinds Sidebar sorts an ask into (saintsim/Sidebar#300).
@@ -50,7 +50,7 @@ A reading with one PR ready to merge and one question a session sent:
 
 > ❓ **Decide:** should #60's session also take #58? I'd say yes, same files.
 
-#53 is `logic` and proved by its tests, so it needs only the merge once reviewed.
+#64 is `logic` and proved by its tests, so it needs only the merge.
 
 Needs you: merge #64 and answer the #58 question.
 ```
