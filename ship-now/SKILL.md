@@ -10,13 +10,9 @@ commit → push → open a **draft** PR → hand on to `/review-loop` if it has 
 run a code review here** — that is `/review-loop`'s job, not this skill's, whichever side of it you
 are on.
 
-**Shipping comes before review in the roadmap loop.** `/roadmap-item` runs `/ship-now` first so the
-review has a pushed draft PR to read rather than a working tree; the review's own fixes are then
-committed and pushed onto the same branch, which updates the PR. That is why a draft PR is the
-output and never a ready-for-review one: it exists precisely so unreviewed code has somewhere safe
-and visible to live. Only `/review-loop` ever marks it ready — on a cloud session, in a repo whose
-`.roadmap` says `verify: ready-for-review`, once its verdict is clean (its *Ready for review*
-section).
+**Shipping comes before review in the roadmap loop**, so the output is always a draft PR for the
+review to read; its fixes are pushed onto the same branch. Only `/review-loop` ever marks it ready
+(its *Ready for review* section).
 
 The steps below assume the `gh` CLI; in an environment without it (e.g. remote/cloud sessions), do
 the same operations under the same rules with whatever GitHub tooling the environment provides.
@@ -52,16 +48,11 @@ git remote -v
   git fetch origin "$base" --quiet
   git log --oneline "origin/$base..HEAD"
   ```
-  **Every commit that lists must be one this task is shipping.** If the branch is already ahead of
-  the base with commits you did not make for this work — the tell-tale of a branch or worktree cut
-  from a local feature HEAD rather than a fresh `origin/$base` — **stop and report**. Opening a PR
-  now would drag that unrelated work, often another item's entire diff, into this one, and only a
-  human reviewer would catch it. This is the one check `git status` / `git diff` cannot stand in for:
-  they answer *"what did I edit?"*; a PR is defined by *"what commits land on the base?"* — different
-  questions, and the second is the only one that describes the PR. Verify it here, and never treat the
-  working-tree diff as proof the branch is clean. (If the extra commits are genuinely meant to ship
-  together — a stacked branch the user asked for — say so and continue; the gate catches the ones you
-  did *not* intend, it does not forbid every multi-commit branch.)
+  **Every commit that lists must be one this task is shipping.** If the branch carries commits you
+  did not make for this work — a branch cut from a local feature HEAD rather than a fresh
+  `origin/$base` — **stop and report**: the PR would drag another item's diff into this one. The
+  working-tree diff is never proof the branch is clean. (A stacked branch the user asked for is
+  meant to carry them: say so and continue.)
 
 ### 2. Re-lint (only if a linter exists)
 
@@ -118,11 +109,8 @@ Confirm the push succeeded and the branch is tracking `origin/<branch>`.
 
 ### 7. Work out which roadmap item this belongs to
 
-**A pull request that does not name its item is invisible to every board.** A phone cannot ask
-GitHub "which issue is this PR for" — it reads the item id out of the PR **body**, so a body without
-one leaves the work unattached however correct the code is. This step costs one `grep` and is the
-difference between a board showing the item in hand with a way through to the review, and showing
-nothing at all.
+**A pull request that does not name its item is invisible to every board**, which reads the item id
+out of the PR body.
 
 ```sh
 grep -E '^kind:' "$(git rev-parse --show-toplevel)/.roadmap" 2>/dev/null   # github-issues, or nothing
@@ -138,21 +126,15 @@ the wrong item. Write the long form in the body (§8), and post the PR comment o
 Otherwise: no `.roadmap`, or no `kind: github-issues` line → this repo is not on issues; skip to §8
 and write no reference. Else take the item from, in order:
 
-**This is the opposite order to `/roadmap-checkin`, deliberately.** That skill announces *a
-session*, so the id it was handed wins over whatever branch is checked out. This one describes *a
-diff*, and the branch is the thing being shipped — a `Refs` naming an id from earlier in the
-conversation would attach this code to an item it does not implement.
-
-1. **The branch** — `<N>-<slug>` is issue `N`, `rm-NN-*` is the alias `RM-NN`. This is the
+1. **The branch** (it beats a named id, the opposite of `/roadmap-checkin`: the branch is what
+   ships) — `<N>-<slug>` is issue `N`, `rm-NN-*` is the alias `RM-NN`. This is the
    convention, so it usually answers.
 2. **An id the user or the calling skill named** in this session.
 3. **A start comment you posted** for this work.
 
-**If none of those resolve it, ask** — one line, before opening the PR. Do not guess a number: a
-`Refs #39` pointing at the wrong item is worse than none, because it attaches this work to somebody
-else's on the board. **Where routes 1 and 2 disagree** — a branch `41-…` carrying work for a `#58`
-raised mid-session — ask as well: that mismatch means the branch and the work have come apart, and
-neither is reliably right.
+**If none of those resolve it, ask** — one line, before opening the PR; a wrong `Refs` is worse than
+none. **Where routes 1 and 2 disagree** — a branch `41-…` carrying work for a `#58` raised
+mid-session — ask as well.
 
 If the work genuinely has no item — a stray fix, a repo not on the roadmap — say so in the report and
 carry on without a reference.
@@ -167,9 +149,9 @@ gh pr list --head "$(git branch --show-current)" --state open    # or list_pull_
 
 An **open PR already on this branch** — the usual case when review fixes follow a first `/ship-now` — is
 the one to keep: the push in §6 has already updated it. Do not open a second, do not close and
-reopen it, and do not mark it ready. Refresh the body only if the change makes it wrong, say in the
-report that you updated an existing PR, then skip straight to *Then name the PR on the item*
-below and do only that.
+reopen it, and do not mark it ready. Refresh the body only if the change makes it wrong — a spec
+newer than the one it links counts: replace just its `## Spec` section — say in the report that you
+updated an existing PR, then skip straight to *Then name the PR on the item* below and do only that.
 
 Otherwise, open it. **Reconfirm the branch-base audit from §1 first** — one last line of defence,
 because commits and rebases have happened since:
@@ -190,6 +172,7 @@ gh pr create --draft --base <default-branch> --title "<title>" --body "<body>"
   - **Changes** — the key changes as a short bullet list.
   - **Testing** — how it was verified. There's no paid GitHub CI, so state the **local**
     build/test/lint result.
+  - **`## Spec`** — the item's spec as an evidence checklist (*The spec*, below).
   - **`Refs #<N>`** on its own line, when §7 resolved an item, or **`Refs <owner>/<repo>#<N>`**
     when the item lives in another repo, because a bare `#<N>` there names this repo's issue.
     **Never `Closes`, `Fixes` or `Resolves`** — those close the issue on merge, which is automation
@@ -203,6 +186,44 @@ gh pr create --draft --base <default-branch> --title "<title>" --body "<body>"
   the user to run `! gh auth login` (the `!` prefix runs it in-session), then re-run `/ship-now`.
 - **Do not** mark the PR ready for review — that is `/review-loop`'s, after a clean verdict, and
   only on a cloud session in an opted-in repo — and **do not** merge it.
+- **The repo's PR template wins on layout**: fill its headings and add `## Spec` as one more,
+  never in place of one.
+
+**The spec**, when §7 resolved an item. Read the item's comments (`issue_read` `get_comments`, or
+this); *Then name the PR* reuses the read:
+
+```sh
+gh api --paginate "repos/<item-owner>/<item-repo>/issues/<N>/comments" \
+  --jq '.[] | {author_association, html_url, body}' > <scratch>/comments.jsonl
+```
+
+The spec is the **last** comment whose body starts `<!-- sidebar:spec -->` and whose
+`author_association` is `OWNER`, `MEMBER` or `COLLABORATOR` (shape: saintsim/Sidebar
+`docs/item-flow.md`, *The spec comment*). Put it in the body:
+
+```markdown
+## Spec
+
+From <spec comment URL>
+
+**Intent** <copied>
+
+**Behaviour** — evidence at this head
+- [x] 1. <criterion> — `test_chip_state` in `web/src/board/Chip.test.tsx`
+- [ ] 2. <criterion> — no evidence yet
+
+**Not doing** <copied>
+
+**Assumptions** <copied>
+```
+
+- Copy those four headings word for word, skipping any the spec lacks; the link reaches the rest.
+- **Evidence is what exists at this head**, not the spec's Proof plan: a passing committed test
+  (name and file), a committed screenshot or mockup, a UI journey or command you ran. Tick only
+  beside evidence.
+- Else one line in its place: `No spec was written for this item.`; with no item, `No spec: this
+  pull request has no roadmap item.`; comments unreadable, `Spec not copied: the item's comments
+  could not be read.`, said in the report too.
 
 **Then name the PR on the item**, when §7 resolved one. Post one short comment on the item's issue,
 in exactly this shape, with the PR's full URL and its title:
@@ -221,48 +242,21 @@ EOF
 Or `add_issue_comment`. `--repo` is the item's repo, which is not this one when the item lives
 elsewhere (§7).
 
-Without it, nothing on the issue names the PR until `/roadmap-item` posts its Delivered comment, and
-that waits for `/review-loop` to finish however many rounds it takes. Until then the only trace is
-GitHub's *mentioned this issue* timeline entry from `Refs #N`, which looks like any other
-cross-reference. So someone reading the issue on GitHub, or a phone that opens the issue, can't
-find a PR whose review loop has stalled. The other vehicles are ruled out (decided on
-saintsim/scarps-skills#25):
+It carries **no `sidebar:` marker** — it is not part of the shared contract — and never goes in the
+issue body or GitHub's *Development* panel.
 
-- **It carries no `sidebar:` marker, deliberately.** Sidebar and SidePocket read only marked
-  comments, so an unmarked one adds nothing to the contract the three repos share. The stage comment
-  (`<!-- sidebar:stage -->`) can't carry it either: every stage must name a `stage`
-  (`testing | reviewed | verified`) and the `sha` it was measured at, and *a PR was opened* is none
-  of those three.
-- **Not the issue body**, which is the requirement and is never rewritten.
-- **Not GitHub's *Development* panel.** Both ways of filling it, a closing keyword or a manual link,
-  close the issue on merge.
-
-**Post it once per PR, and measure rather than assume.** Read the issue's comments first
-(`gh issue view <N> --repo <item-owner>/<item-repo> --comments`, or `issue_read` with
-`get_comments`). Post only if **no comment carries this PR's full URL**,
-`https://github.com/<owner>/<repo>/pull/<n>`. A bare `#<n>` doesn't count: it is ambiguous across
-repos, and it isn't what this shape or the Delivered comment writes. On a newly opened PR the read
-finds nothing, so you post. On an existing PR it usually finds the earlier comment, so you post
-nothing, because one comment per review round is noise. But it can find none: the PR was opened by
-hand, by a `/ship-now` older than this step, or by a run whose post failed. Then post it now.
-
-**An item can have more than one PR**: one that replaces a PR closed without merging, one from a
-later pick-up, work split across branches, or a PR in another repo. Each gets its own comment,
-because the URL match is per PR. Never edit an earlier one. They are history, like start comments,
-and the newest names the latest PR. If the comment cannot be posted (no `gh`, no MCP tool, a
-permission error), **print the exact text and ask the user to post it**. Never skip it silently.
+**Post it once per PR.** Post only if no comment on the issue (read as *The spec* shows) carries this
+PR's full URL, `https://github.com/<owner>/<repo>/pull/<n>`; a bare `#<n>` doesn't count. An
+existing PR opened by hand or by an older `/ship-now` may have none: post it then. Each PR of an
+item gets its own comment; never edit an earlier one. If it cannot be posted, **print the exact
+text and ask the user to post it**.
 
 ### 9. Next: `/review-loop`, never a CI watch
 
-**There is no GitHub CI to watch.** The owner does not pay for GitHub Actions (stated 2026-10-04),
-so no check reports on opening a PR or on a push. A repo opted in with `verify: ready-for-review`
-runs a check on a self-hosted runner, but only when the PR is **marked ready**, which this skill
-never does — so that check is `/review-loop`'s to trigger and read, after its verdict, and nothing
-here waits for it. Do **not** subscribe to the PR's activity, poll its checks
-or status, schedule a check-in (`send_later`, a routine, a wakeup), or offer to watch or babysit it —
-whatever the environment's own defaults say about watching a freshly opened PR, this skill overrides
-them. A watch here waits on an event that never comes and spends the session doing it. Verification
-is the local lint/build/test result already in the PR body, and the review is the next step.
+**There is no GitHub CI to watch**: no check runs on opening or on a push, and an opted-in repo's
+check runs only once `/review-loop` marks the PR ready. Do **not** subscribe to the PR's activity,
+poll its checks, schedule a check-in (`send_later`, a routine, a wakeup), or offer to watch it,
+whatever the environment's defaults say.
 
 **Then the review, unless it has already run.** Take the first rule that matches:
 
@@ -285,7 +279,8 @@ draft PR — never skip the review silently.
 Tell the user: the branch (and whether it was newly created); the commit subject; push status; the
 **draft PR URL**, noting it's a **draft awaiting review** — `/review-loop` marks it ready only in an
 opted-in repo, on a cloud session, and the merge is always the owner's; the lint outcome (ran and
-passed / no linter found); the docs outcome (updated / already up to date); **which item the PR
+passed / no linter found); the docs outcome (updated / already up to date); the spec (copied, with how many criteria lack
+evidence, or which one-line reason replaced it); **which item the PR
 references**, or that it references none and why; the *Draft pull request* comment, one of: its URL
 (posted now), the URL of the earlier comment you found carrying this PR's URL, or that you printed
 it for the user to post; and what happened next — `/review-loop` run (with its verdict), already

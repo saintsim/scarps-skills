@@ -432,7 +432,8 @@ way **nothing here merges**.
 
    **Pull request:** https://github.com/<owner>/<repo>/pull/<n> — <PR title>
 
-   <the measured evidence and decisions; anything the review deferred>
+   <the measured evidence and decisions; each spec criterion the PR's checklist still marks
+   `no evidence yet`; anything the review deferred>
    ```
 
    **On a cloud session in an opted-in repo, the evidence says what happened to the PR's check**:
@@ -467,12 +468,6 @@ way **nothing here merges**.
    whole set, and `/roadmap-done` reads the status in brackets.
    A later pick-up delivers in a comment of its own, and the boards read only a Delivered comment
    newer than the latest start, so each comment's first PR is that pick-up's.
-
-   Measured 2026-10-18 against Sidebar `26f8c89`, by feeding comments in this layout straight to
-   `parse_delivered_comment`: one PR, two PRs in this order, and adversarial titles all give the
-   right branch and PR. The opposite order gives the earlier PR, and a branch line below a title
-   containing ``branch `…` `` gives the wrong branch. Sidebar's `tests/test_item_flow.py` covers
-   only the old one-line layout. A test for this one belongs to saintsim/Sidebar#168.
 
    It is read months later as settled fact: **cite the file and the thing, never a line number**;
    **produce each citation in the same turn as the sentence citing it**; **record what you observed
