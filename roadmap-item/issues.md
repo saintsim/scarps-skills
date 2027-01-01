@@ -445,12 +445,6 @@ way **nothing here merges**.
 
    SidePocket reads only the marker.
 
-   Measured 2026-10-18 against Sidebar `26f8c89`, by feeding comments in this layout straight to
-   `parse_delivered_comment`: one PR, two PRs in this order, and adversarial titles all give the
-   right branch and PR. The opposite order gives the earlier PR, and a branch line below a title
-   containing ``branch `…` `` gives the wrong branch. Sidebar's `tests/test_item_flow.py` covers
-   only the old one-line layout. A test for this one belongs to saintsim/Sidebar#168.
-
    **When the item has more than one PR**, the `**Pull request:**` line is always the PR from
    this branch in the item's own repo. That is the one the parsers take. **Every other PR** goes
    on its own line **below** it, under one fixed label, whether it came before this delivery or
@@ -461,6 +455,12 @@ way **nothing here merges**.
    whole set, and `/roadmap-done` reads the status in brackets.
    A later pick-up delivers in a comment of its own, and the boards read only a Delivered comment
    newer than the latest start, so each comment's first PR is that pick-up's.
+
+   Measured 2026-10-18 against Sidebar `26f8c89`, by feeding comments in this layout straight to
+   `parse_delivered_comment`: one PR, two PRs in this order, and adversarial titles all give the
+   right branch and PR. The opposite order gives the earlier PR, and a branch line below a title
+   containing ``branch `…` `` gives the wrong branch. Sidebar's `tests/test_item_flow.py` covers
+   only the old one-line layout. A test for this one belongs to saintsim/Sidebar#168.
 
    It is read months later as settled fact: **cite the file and the thing, never a line number**;
    **produce each citation in the same turn as the sentence citing it**; **record what you observed
