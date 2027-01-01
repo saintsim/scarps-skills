@@ -67,9 +67,12 @@ while IFS= read -r line; do
   if [ -n "$current" ] && [[ $line =~ ^[[:space:]] ]]; then
     unreadable="\`$current:\` holds something other than a list of globs"; continue
   fi
-  current=""
   # A key, bare or quoted, with or without a space before the colon — all the same key to YAML.
-  [[ $line =~ ^[\"\']?([A-Za-z_]+)[\"\']?[[:space:]]*:([[:space:]].*)?$ ]] || continue
+  if ! [[ $line =~ ^[\"\']?([A-Za-z_]+)[\"\']?[[:space:]]*:([[:space:]].*)?$ ]]; then
+    [ -n "$current" ] && unreadable="\`$current:\` holds something other than a list of globs"
+    current=""; continue
+  fi
+  current=""
   key=${BASH_REMATCH[1]} value=$(sed -E 's/^[[:space:]]+//' <<<"${BASH_REMATCH[2]}")
   lower=$(tr '[:upper:]' '[:lower:]' <<<"$key")
   case "$key" in

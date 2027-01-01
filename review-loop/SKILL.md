@@ -135,9 +135,8 @@ Review dimensions (make these explicit in the reviewer's prompt):
   an owner, member or collaborator. Quoting the spec line each time, it reports a Behaviour
   criterion with no evidence in the diff (code, and the spec's *Proof*), and anything the spec did
   not ask for or lists under *Not doing*, a file outside *Touches* included (an S spec has none:
-  judge Behaviour alone). The loop's own fixes and
-  `/ship-now`'s lint or docs edits are not findings. No spec, or unreadable → say which, and review
-  against the task or issue body.
+  judge Behaviour alone). The loop's own fixes and `/ship-now`'s lint or docs edits are not
+  findings. No spec, or unreadable → say which, and review against the task or issue body.
 - **Design adherence** — does it match the intended design; and are there **hardcoded reusable design
   elements** (colours, spacing, fonts, sizes, copy) that should be shared design tokens/constants?
   Flag these specifically.
@@ -426,8 +425,8 @@ Its last line is the outcome:
 - **`NO_RUN`** → no run started: the workflow's own filters (a branch-name pattern, say) may
   exclude this PR. **Put the PR back to draft** and report it; never re-toggle to coax a run.
 - **`TIMEOUT`** → runs started, none has failed, but some are still queued or running. Report the
-  run URLs; **the PR stays ready**, because the run is attached to
-  it and will report there by itself.
+  run URLs; **the PR stays ready**, because the run is attached to it and will report there by
+  itself.
 - **`ERROR`** → `gh api` failed; the cause follows. Report it and put the PR back to draft —
   nothing is watching.
 - **No outcome line** — the harness stopped the command, or it was killed — or **the script is
