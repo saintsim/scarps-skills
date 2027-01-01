@@ -195,6 +195,40 @@ PRs ready is your decision about the repo, and it lets you roll it out one repo 
 still confirms a `ready_for_review` workflow exists before relying on it. Without the line, PRs stay
 drafts. Either way, only you merge.
 
+**Lane and tier — two labels `/review-loop` proposes.** At its final verdict it labels the PR
+`lane:logic`, `lane:look` or `lane:play`, and `risk:low`, `risk:normal` or `risk:high` — the names in
+saintsim/Sidebar's `plans/fred` — by rule ([`lane-and-tier.sh`](review-loop/lane-and-tier.sh)), and
+gives its reasons in its report and the Delivered comment. **`look`** is a UI change: you are shown a
+screenshot first. **`play`** changes how the app is used: you try it. **`logic`** is everything else,
+including a bug fix or performance work the session proves itself, such as a UI test that fails
+before the fix and passes after. The lane is the spec's, raised from `logic` to `look` when a mockup
+or screenshot image changed. The tier is `high` when the spec says so, a changed path is on the risky
+list or matches no list, or an existing test file lost or changed a line; otherwise it is the highest
+list the paths match, never below the spec's tier. A later run raises a label, never lowers one, and
+says when it did. The labels are a proposal: the project's manager makes the final call, and asking
+for a demo always wins.
+
+The rules read a **profile** in `.roadmap`, from the default branch, so a PR cannot change its own:
+
+```yaml
+risky:            # any change here is risk:high, whatever else is true
+  - ".roadmap"
+  - "src/auth/*"
+low:              # paths whose changes alone are risk:low
+  - README.md
+  - "docs/*"
+normal:           # ordinary source: list it, or every change to it is risk:high
+  - "src/*"
+proves: mac-mini  # hosted-ci | mac-mini | none: how the repo proves a PR, read by the approver
+```
+
+A glob matches the whole path, and `*` crosses `/`. Quote a glob that starts with `*`, which YAML
+otherwise reads as an alias. A flow list (`risky: [a]`) or a mis-cased key (`Risky:`) makes every PR
+`risk:high`, with the reason "profile unreadable". With none of `risky`, `low` or `normal`, the tier
+is `risk:normal`, with the reason "no profile". Two rules deliberately mark many PRs high — any
+change to an existing test file's lines, and any path a profile leaves unlisted — so list a repo's
+ordinary source under `normal` before the tiers mean much.
+
 **At the other end, the closed state is what says *done* — not a label.** `intent:now` stays on
 through delivery, and the close clears it: intent records what you mean to *do* with an item, and a
 closed one has nothing pending. There is no `intent:done`, deliberately — a fifth value would
