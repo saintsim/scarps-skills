@@ -105,3 +105,36 @@ closing an issue is automation writing intent.
 
 **Reviews run in an independent sub-agent**, which reviews and never edits; the orchestrator applies
 every fix and hands them back to the same agent. Ask it to re-measure rather than taking your word.
+
+## Length
+
+**A skill file holds at most 1,500 words** — every `.md` in a skill's directory, counted with
+`wc -w`. `README.md` and this file have no budget.
+
+**`./check-length.sh` is this repo's linter**: `/ship-now`'s re-lint and `/review-loop`'s checks run
+it, and a non-zero exit is a breach to fix before shipping.
+
+**Files already over budget are on a ratchet.** `length-baseline.tsv` holds each one's figure. A
+change may not leave such a file longer than its figure, so adding to one means cutting at least as
+much from it. A cut lowers the figure in the same change: `./check-length.sh --update` does it. The
+check fails until it does, so the slack cannot be spent later. **Figures only go down.** Raising
+one, or adding a file to the baseline, fails the check against the default branch's copy and is a
+review finding whatever the reason. A branch behind the default branch can read as a raise: merge
+the default branch in, then re-run. A new file fits the budget from the start, and a renamed or
+split file is a new file.
+
+**What a skill keeps:** the instruction; the exact strings a session must reproduce (markers, yaml
+keys, commands); what to do in each failure case; and the judgement calls that are not obvious.
+**What it sheds:** the history of a rule and the reasoning behind it, and anything said twice. Those
+go in the pull request or the commit, as measurements already do (*Say what was measured*).
+
+**Cutting is its own pass.** Once a skill change is drafted, and before `/review-loop`, halve what
+it added without losing an instruction, an exact string or a failure case.
+
+**A cut is proved by behaviour, not by reading.** The pull request names the item or dry run the
+shortened skill was run against, and what the session did there that shows it still does the right
+thing.
+
+**The reviewer holds the line.** `/review-loop` and `/plan-review`, run here, treat these as
+findings: a failing `./check-length.sh`; a raised baseline figure; a cut that dropped an
+instruction, exact string or failure case; and a skill change whose pull request names no run.

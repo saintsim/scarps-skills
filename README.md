@@ -173,6 +173,18 @@ client:  /move-apply-feedback   → consumes the reply, updates scoreboard, draf
 Each skill does the docs/correspondence movement; code changes still ship via `/ship-now`. The
 backend checkout is resolved via `$MOVEIT_API_DIR`, a sibling checkout, or by remote.
 
+## Keeping skills short
+
+```sh
+./check-length.sh            # every skill file's words against its limit; non-zero on a breach
+./check-length.sh --update   # after a cut: lower the baseline figures to match (never raises one)
+```
+
+Each `.md` in a skill holds at most 1,500 words. Files already over that are listed in
+`length-baseline.tsv` and may shrink but never grow, and a figure there only ever goes down. The
+check compares it against the default branch's copy. `CLAUDE.md` (*Length*) says what a skill keeps
+and what it sheds.
+
 ## Install
 
 There are two places these skills need to be installed, because local Claude Code and
