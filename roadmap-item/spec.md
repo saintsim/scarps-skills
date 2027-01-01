@@ -86,7 +86,7 @@ session: 9f2c1e04-7a3b-4d51-8c6e-2b0f4a7d9e13
   it, else the default branch. `session` is the start comment's uuid on a Mac, its `link` on a
   cloud session; omit it if there is none.
 
-**Append-only: never edit a spec**; a revision is a new comment. Post with
+**Append-only: never edit a spec**; a revision is a new comment, and the newest stands. Post with
 `gh issue comment <N> --body-file <file>`, else
 `gh api repos/<owner>/<repo>/issues/<N>/comments -F body=@<file> --jq .html_url`, else the
 `mcp__github__*` comment tool. None works → print it, ask the owner to post it, and wait for its
@@ -123,8 +123,9 @@ Record the owner's answer as a `spec` stage, `by: owner`, naming the spec answer
   four rules again. If the same words also said to build and the re-review added nothing, post
   `approved` on the revised spec, quoting them, and build.
 - **An L's split agreed → `answered`**, quoting the agreement. Raise each part with `/roadmap-new`
-  naming #N (not installed → print each title and body for the owner), build none, leave #N open
-  for the owner, and take `in-progress` off if the latest start comment is this session's.
+  naming #N (not installed → print each title and body for the owner), build none, leave #N open and
+  tell the owner it is covered by the new items (theirs to close or keep with `/roadmap-edit`), and
+  take `in-progress` off if the latest start comment is this session's.
 
 ````markdown
 <!-- sidebar:stage -->
@@ -157,8 +158,8 @@ Delivered. Group by `size`; where a size's count does not fall, the owner may dr
 
 ## 7. Resuming
 
-With a spec, this table governs whatever the branch holds. Without one, Gate 1 runs only if the
-branch has nothing beyond a mockup.
+With a spec, the newest one and the stages naming it govern, whatever the branch holds. Without one,
+Gate 1 runs only if the branch has nothing beyond a mockup.
 
 | Found | Do |
 | --- | --- |

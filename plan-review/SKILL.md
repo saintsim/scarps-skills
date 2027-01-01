@@ -40,7 +40,8 @@ resolved scope before starting round 1.
 
 **The shape is saintsim/Sidebar's `docs/item-flow.md`** (*The spec comment*, *The `spec` stage*):
 `gh api repos/saintsim/Sidebar/contents/docs/item-flow.md --jq .content | base64 -d`. If that is
-refused (Sidebar is private), use these rules and say so; the live file wins where they differ:
+refused (Sidebar is private), use these rules, copied at Sidebar `22a6f9a` on 2027-01-01, and say
+so; the live file wins:
 
 - A spec is dropped whole if its ```` ```yaml ```` block is missing or does not parse; `size` is not
   S/M/L, `lane` not logic/look/play, `tier` not low/normal/high; `visible` is not `true`/`false`;
@@ -50,13 +51,13 @@ refused (Sidebar is private), use these rules and say so; the live file wins whe
   `#issuecomment-<id>`.
 
 **Inputs**: `#<N>`, the spec comment's URL, and the spec file (none → write the comment's body to
-one: `gh api repos/<owner>/<repo>/issues/comments/<id> --jq .body`). You fix the file; the posted
-comment is never edited.
+one: `gh api repos/<owner>/<repo>/issues/comments/<id> --jq .body`). Fix the file, never the comment.
 
 **The reviewer** is spawned and re-used as in *The loop*. Give it the file, the issue and its
-`Depends on:` issues, the repo's `CLAUDE.md`, the shape, and `roadmap-item/spec.md` §1's
-definitions (from the installed `roadmap-item` skill; missing → tell it to judge the values on their
-plain meaning). It reads the code *Touches* names, and checks:
+`Depends on:` issues (`gh api repos/<owner>/<repo>/issues/<N>` where `gh issue` is refused), the
+repo's `CLAUDE.md`, the shape, and `roadmap-item/spec.md` §1's definitions (from the installed
+`roadmap-item` skill; missing → tell it to judge the values on their plain meaning). It reads the
+code *Touches* names, and checks:
 
 **divergence** (would two builders reading only this spec build different things; is each
 criterion observable), **contradiction** (with `CLAUDE.md`, a contract, a dependency, the issue or
@@ -133,7 +134,6 @@ path, and any invariants specific to this repo. Instruct it to:
      phrasing). List the nits; the orchestrator fixes them and re-runs the mechanical checks, and
      **no further review round is needed**.
    - **`CLEAN`** — nothing remaining.
-
 
 Review dimensions (name them in the prompt):
 - **Schema adherence** — frontmatter carries exactly the keys the schema allows, with valid values;

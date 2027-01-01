@@ -179,7 +179,8 @@ and the keys **verbatim** — Sidebar parses them. `branch:` is omitted before t
 wearing the appearance of one. If the id cannot be established — the Mac uuid is not discoverable,
 or a cloud session carries no `CLAUDE_CODE_REMOTE_SESSION_ID` and the harness supplied no URL —
 post nothing, add the two labels, and say so. That applies to every start comment from this file,
-including a teleport's and any printed for the user; a spec (§4) is posted without a `session`.
+including a teleport's and any printed for the user; a spec (§4) is still posted, leaving `session`
+out.
 
 **The heading names the machine, not the author.** `claude.ai` for a web session, the hostname for
 a local one — the same words the board uses, so the comment reads the same on a phone and on the
@@ -443,6 +444,12 @@ way **nothing here merges**.
      the comment's optional `sha:` and drops the whole comment when it doesn't parse.
 
    SidePocket reads only the marker.
+
+   Measured 2026-10-18 against Sidebar `26f8c89`, by feeding comments in this layout straight to
+   `parse_delivered_comment`: one PR, two PRs in this order, and adversarial titles all give the
+   right branch and PR. The opposite order gives the earlier PR, and a branch line below a title
+   containing ``branch `…` `` gives the wrong branch. Sidebar's `tests/test_item_flow.py` covers
+   only the old one-line layout. A test for this one belongs to saintsim/Sidebar#168.
 
    **When the item has more than one PR**, the `**Pull request:**` line is always the PR from
    this branch in the item's own repo. That is the one the parsers take. **Every other PR** goes
