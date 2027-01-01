@@ -29,9 +29,9 @@ git rev-parse --short "origin/<default-branch>"                 # the SHA every 
 
 **GitHub access:** the `mcp__github__*` tools where they are loaded, else `gh`. On a cloud session
 `gh issue …` and `gh pr …` are refused (HTTP 403) while `gh api` on REST paths works: there, run
-each as its REST call on `repos/<owner>/<repo>/issues/<N>` (and its `/comments` and `/labels`). If
-none of these works, **print the exact edit or comment text and ask the owner to apply it** — never
-skip a write silently.
+each as its REST call on `repos/<owner>/<repo>/issues/<N>` (and its `/comments` and `/labels`), and
+each search on `search/issues?q=repo:<owner>/<repo>+<qualifiers>`. If none of these works, **print
+the exact edit or comment text and ask the owner to apply it** — never skip a write silently.
 
 ## 2. List every open `deferred` issue
 
@@ -39,31 +39,35 @@ skip a write silently.
 gh issue list --label deferred --state open --limit 500 --json number,title,labels,body,createdAt
 ```
 
-REST instead: `gh api --paginate 'repos/<owner>/<repo>/issues?labels=deferred&state=open&per_page=100'`,
-dropping every entry that carries a `pull_request` key — the issues endpoint returns pull requests
-too. Never stop at the first page.
+REST instead, dropping every entry that carries a `pull_request` key — the issues endpoint returns
+pull requests too:
+`gh api --paginate 'repos/<owner>/<repo>/issues?labels=deferred&state=open&per_page=100'`.
+Never stop at the first page.
 
-An issue labelled **`roadmap` as well** is already an item: list it, flagged, with no decision.
-Read each issue's comments (`gh api repos/<owner>/<repo>/issues/<N>/comments`): the newest opening `**Triaged** ·` (§5) is the last sweep — show its
-date and verdict beside the item.
+An issue labelled **`roadmap` as well** is already an item: list it, flagged, with no verdict,
+decision or comment. Read each issue's comments (`gh api --paginate
+repos/<owner>/<repo>/issues/<N>/comments`): the newest comment that opens with `**Triaged** ·` (§5)
+is the last sweep — show its date and verdict beside the item.
 
 ## 3. Check each item against the code
 
-Read the finding, then look at **`origin/<default-branch>`, never the working tree**: `git show origin/<default-branch>:<path>`, `git grep <pattern>
-origin/<default-branch>`, `git log origin/<default-branch> --since=<createdAt> -- <path>`, and
-`git log -S'<string>' origin/<default-branch>` to find when a line changed. For superseding work,
-search what closed since the finding was filed: `gh search issues --repo <owner>/<repo> --closed
-'>=<date>'` and `gh pr list --state merged --search 'merged:>=<date>'`. Judge the defect the finding
-describes, not its literal lines: if the lines survive but the harm is covered elsewhere, say so in
-the evidence and let the owner weigh it.
+Read the finding, then look at **`origin/<default-branch>`, never the working tree**: `git show
+origin/<default-branch>:<path>`, `git grep <pattern> origin/<default-branch>`, `git log
+origin/<default-branch> --since=<createdAt> -- <path>`, and `git log -S'<string>'
+origin/<default-branch>` to find when a line changed. For superseding work, search what closed since
+the finding was filed: `gh search issues --repo <owner>/<repo> --closed '>=<date>' --limit 200` and
+`gh pr list --state merged --search 'merged:>=<date>' --limit 200` (REST:
+`is:issue+closed:>=<date>`, `is:pr+is:merged+merged:>=<date>`). Where neither search runs, the
+evidence says so: *superseded* has not been ruled out. Judge the defect the finding describes, not its literal lines: if the
+lines survive but the harm is covered elsewhere, say so in the evidence and let the owner weigh it.
 
 Give **exactly one** verdict:
 
 | Verdict | When | Must name |
 | --- | --- | --- |
 | **still true** | the defect is there as described | where it still is |
-| **fixed in passing** | the defect is gone, by any change, the issue left open | the commit or PR that removed it |
-| **superseded** | the code or rule it is about was replaced or dropped | the issue, PR or commit that did it |
+| **fixed in passing** | the code it is about still exists, and the defect is gone | the commit or PR that removed it |
+| **superseded** | the code or rule it is about no longer exists, replaced or dropped | the issue, PR or commit that did it |
 | **cannot tell** | the evidence does not settle it | what was checked, and what would settle it |
 
 **Evidence** is the file, the line or symbol, and what was observed there at the measured SHA; for
@@ -84,7 +88,7 @@ the turn):
 - **Close as not planned** — for *fixed in passing* and *superseded* too; never as *completed*.
 - **Skip** — nothing is written.
 
-**A decision is the owner's own words**: typed in this conversation, or quoted verbatim for that
+**A decision is the owner's own words**: typed or chosen in answer here, or quoted verbatim for that
 issue by a session relaying them and saying they are the owner's. A relaying session's own view,
 summary or recommendation is not one. **Never answer a decision yourself or infer one from a
 verdict.** With nobody to ask, show the list and stop. A skipped or unreached item gets no edit and
@@ -97,12 +101,12 @@ that list. Declined → nothing is applied, and the items go back to one at a ti
 ## 5. Apply, read back, record
 
 **Promote and close go through `/roadmap-edit`**, invoked with the Skill tool, naming the issue and
-quoting the owner's words — its *Promote a deferred finding* edit, or *Close* as `not_planned`. Not
-installed → print the exact edit (labels added and removed, or state and reason) and ask the owner
-to apply it. Nothing else here changes labels or state.
+quoting the owner's words (or naming the option they chose) — its *Promote a deferred finding* edit,
+or *Close* as `not_planned`. Not installed → print the exact edit (labels added and removed, or
+state and reason) and ask the owner to apply it. Nothing else here changes labels or state.
 
 **Labels first**: `roadmap-edit` creates none, and an edit naming a missing label fails. Before a
-promote, create `roadmap` and the chosen intent (no-ops when they exist):
+promote, run the `roadmap` line and the chosen intent's (no-ops when they exist):
 
 ```sh
 gh label create roadmap --color 5319e7 --description 'a roadmap item, not an ordinary issue' 2>/dev/null || true
@@ -113,7 +117,8 @@ gh label create intent:idea --color fbca04 --description 'intent: idea — parke
 ```
 
 On a cloud session use REST: `gh api repos/<owner>/<repo>/labels -f name=<label> -f color=<hex> -f
-description=<text>`. If the label still cannot be created, name it and ask the owner to add it.
+description=<text>`; a 422 `already_exists` is the no-op. If a missing label still cannot be
+created, name it and ask the owner to add it.
 
 **Read it back** from GitHub — `gh issue view <N> --json state,stateReason,labels`, or the REST
 issue — and echo the labels and state it reports. Not what was asked → say so; never report an
@@ -129,9 +134,9 @@ edit GitHub does not show.
 Checked at `<sha>` (`origin/<default-branch>`).
 ```
 
-Date and SHA are measured, never copied. The decision reads `promoted, intent:<value>`, `kept deferred` or `closed as not planned`. Post it
-with `gh issue comment <N> --body-file <file>`, else the REST or MCP comment call; none works →
-print it and ask the owner to post it.
+Date and SHA are measured, never copied. The decision reads `promoted, intent:<value>`,
+`kept deferred` or `closed as not planned`. Post it with `gh issue comment <N> --body-file <file>`, else
+the REST or MCP comment call; none works → print it and ask the owner to post it.
 
 ## Report
 
