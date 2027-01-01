@@ -47,7 +47,8 @@ force-push, which rewrites what the reviewer and the PR are both reading. Before
 merges in the latest default branch if the branch is behind — a merge, for the same reason — so
 the reviewer reads the diff that would merge.
 
-**The cloud runs straight through; a Mac stops to test.** Gate 2 exists so the owner can try a
+**The cloud runs straight through Gate 2; a Mac stops to test.** Neither skips a spec that stops
+for the owner (`roadmap-item/spec.md` §5). Gate 2 exists so the owner can try a
 change on the machine that built it. On claude.ai or the phone app there is nothing local to try,
 and the owner reads the work on its PR once it is reviewed — so a cloud session skips the gate and
 hands over a reviewed draft PR, and `/review-loop` itself ends by putting the reviewed code on a
@@ -55,18 +56,22 @@ draft PR (pushing, or running `/ship-now` when there is none) on every surface �
 session in an opted-in repo, marking it ready (*Conventions*). **Neither ever asks whether to ship
 or push**: those questions have one answer, and asking only parks the session.
 
-## The start comment is a contract shared with two other repos
+## The start and spec comments are a contract shared with other repos
 
-The shape a skill here writes is parsed elsewhere, and a change touches all three:
+The shapes a skill here writes are parsed elsewhere, and a change touches every repo in the table:
 
 | Where | Repo | Role |
 | --- | --- | --- |
-| `sidebar/issues.py` | [saintsim/Sidebar](https://github.com/saintsim/Sidebar) | **the authority** — the reference parser |
-| `roadmap-item/issues.md`, `roadmap-checkin/SKILL.md` | here | writes the comment |
-| `Parsing/`, `Model/Models.swift` | [saintsim/SidePocket](https://github.com/saintsim/SidePocket) | reads it on the phone |
+| `sidebar/issues.py`, `docs/item-flow.md` | [saintsim/Sidebar](https://github.com/saintsim/Sidebar) | **the authority** — the reference parser, and the spec and stage shapes written down to copy |
+| `roadmap-item/issues.md`, `roadmap-checkin/SKILL.md` | here | write the **start** comment (`<!-- sidebar:start -->`) |
+| `roadmap-item/spec.md` | here | writes the **spec** comment and the owner's `spec` stage |
+| `plan-review/SKILL.md` (*Spec mode*) | here | writes the reviewer's `spec` stage and any revised spec |
+| `Parsing/`, `Model/Models.swift` | [saintsim/SidePocket](https://github.com/saintsim/SidePocket) | reads the start comment on the phone |
 
-**Never change the shape in one of them alone.** The marker, the yaml fence and the key names are
+**Never change a shape in one of them alone.** The marker, the yaml fence and the key names are
 verbatim; the heading line and the paragraph under the block are prose and are not parsed.
+
+**A spec is append-only, and `approved` / `answered` are written only on the owner's own words.**
 
 ## Writing a skill
 
