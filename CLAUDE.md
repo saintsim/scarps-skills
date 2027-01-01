@@ -55,18 +55,25 @@ draft PR (pushing, or running `/ship-now` when there is none) on every surface �
 session in an opted-in repo, marking it ready (*Conventions*). **Neither ever asks whether to ship
 or push**: those questions have one answer, and asking only parks the session.
 
-## The start comment is a contract shared with two other repos
+## The start and spec comments are a contract shared with two other repos
 
-The shape a skill here writes is parsed elsewhere, and a change touches all three:
+The shapes a skill here writes are parsed elsewhere, and a change touches all three:
 
 | Where | Repo | Role |
 | --- | --- | --- |
-| `sidebar/issues.py` | [saintsim/Sidebar](https://github.com/saintsim/Sidebar) | **the authority** — the reference parser |
-| `roadmap-item/issues.md`, `roadmap-checkin/SKILL.md` | here | writes the comment |
-| `Parsing/`, `Model/Models.swift` | [saintsim/SidePocket](https://github.com/saintsim/SidePocket) | reads it on the phone |
+| `sidebar/issues.py`, `docs/item-flow.md` | [saintsim/Sidebar](https://github.com/saintsim/Sidebar) | **the authority** — the reference parser, and the spec and stage shapes written down to copy |
+| `roadmap-item/issues.md`, `roadmap-checkin/SKILL.md` | here | write the **start** comment (`<!-- sidebar:start -->`) |
+| `roadmap-item/spec.md` | here | writes the **spec** comment (`<!-- sidebar:spec -->`) before any code, and the owner's `approved` / `answered` **`spec` stage** |
+| `plan-review/SKILL.md` (*Spec mode*) | here | writes the reviewer's `clean` / `questions` **`spec` stage** (`<!-- sidebar:stage -->`), and a revised spec when its review changed one |
+| `Parsing/`, `Model/Models.swift` | [saintsim/SidePocket](https://github.com/saintsim/SidePocket) | reads the start comment on the phone |
 
-**Never change the shape in one of them alone.** The marker, the yaml fence and the key names are
+**Never change a shape in one of them alone.** The marker, the yaml fence and the key names are
 verbatim; the heading line and the paragraph under the block are prose and are not parsed.
+
+**A spec is append-only, like a start** — a revision is a new comment and the newest stands — and
+**`approved` and `answered` are written only on the owner's own words**, like intent. A session
+that stops for the owner at its spec builds nothing until they speak, and never proceeds on its
+defaults after a wait.
 
 ## Writing a skill
 

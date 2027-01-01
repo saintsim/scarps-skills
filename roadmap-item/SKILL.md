@@ -29,10 +29,11 @@ grep -E '^(repo|kind|path):' "$(git rev-parse --show-toplevel)/.roadmap"
   matching its remote against each item's `repos:`; follow that, and if it resolves to nothing, ask.
 
 Both flows share the same shape — resolve the item, mark the pick-up (issues flow), read before you
-build, Gate 1 if the item is too thin, branch, implement, verify, Gate 2 for the user to test, then
-**`/ship-now` to a draft PR, `/review-loop` over that PR**, and record the result — and
-the same rules: **`intent` is hand-owned** — the only word either flow writes is `intent:now` at
-pick-up on the issues flow, because *work on #41* is the owner instructing that the item is current
+build, Gate 1 (on the issues flow a reviewed **spec** on the issue before any code, `spec.md`; on the
+markdown flow a question only if the item is too thin), branch, implement, verify, Gate 2 for the
+user to test, then **`/ship-now` to a draft PR, `/review-loop` over that PR**, and record the
+result — and the same rules: **`intent` is hand-owned** — the only word either flow writes is
+`intent:now` at pick-up on the issues flow, because *work on #41* is the owner instructing that the item is current
 rather than anything read off the code, and the markdown flow writes no intent at pick-up at all;
 neither ever writes `next`, `later` or `idea`, or closes an item. PRs open as **drafts**;
 British English. What differs is where the item lives and how completion is recorded (a paired

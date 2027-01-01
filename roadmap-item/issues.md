@@ -24,7 +24,8 @@ re-explain each time.
 
 ## Touch points
 
-Two **planned** stops: **Gate 1** before building, only if the item is too thin to build from; and
+Two **planned** stops: **Gate 1** before building — the **spec** (§4), which stops for the owner
+only when it asks a question, changes something they can see, is high-tier or is too large — and
 **Gate 2** after building, so the user can test. Neither comes before §2: the pick-up is marked on
 the issue first, so even a run that stops at Gate 1 is already visible on the board. Beyond those
 two, stop only where a step says stop — otherwise run unattended: don't ask permission to read,
@@ -85,7 +86,7 @@ is silent: nothing downstream catches it.
 before branching, before a line of code.** These are the same three marks `/roadmap-checkin` writes
 on its own, and they are what tell a board the item is in hand. A pick-up that stalls at Gate 1,
 runs long, or is abandoned half-read still has to be visible, so nothing else comes first: not the
-dependencies' bodies, not the spec, not Gate 1's questions. The only thing ahead of them is §1's
+dependencies' bodies, not the item's spec, not Gate 1. The only thing ahead of them is §1's
 blocked check, which decides whether there is a pick-up at all.
 
 The durable "started" mark, readable from any machine and from the web, and always ahead of the
@@ -177,8 +178,9 @@ and the keys **verbatim** — Sidebar parses them. `branch:` is omitted before t
 (`IssueParsing.swift` guards `surface` and a non-empty `session` strictly), so it would be no mark
 wearing the appearance of one. If the id cannot be established — the Mac uuid is not discoverable,
 or a cloud session carries no `CLAUDE_CODE_REMOTE_SESSION_ID` and the harness supplied no URL —
-post nothing, add the two labels, and say so. That applies to every comment written from this file,
-including a teleport's second one and any printed for the user to post by hand.
+post nothing, add the two labels, and say so. That applies to every start comment written from this
+file, including a teleport's second one and any printed for the user to post by hand. A spec and
+its `spec` stage (§4) are not starts: their `session` is optional, so they are posted without one.
 
 **The heading names the machine, not the author.** `claude.ai` for a web session, the hostname for
 a local one — the same words the board uses, so the comment reads the same on a phone and on the
@@ -288,15 +290,19 @@ Capture the comment URL for the report.
    (`$OPEN_ROAD_DIR`, else `../Open-Road`), read with `git show origin/<default-branch>:…`, never
    from its working tree. Keep `§` citations exact.
 
-## 4. Gate 1 — ask if the item is too thin
+## 4. Gate 1 — the spec, before any code
 
-The issue is the requirement. If it does not determine what to build, **ask before writing code**:
-behaviour at the edges, on failure, or as the user sees it is unstated; two readings diverge
-materially; a decision is deferred with no default and no decider; *Done when* isn't checkable; or
-it conflicts with the spec, a dependency, or the existing code. Do **not** ask about routine
-judgement — naming, file layout, which helper to reuse, test structure; make those calls and note
-them. When you do ask, put **every** question in one **AskUserQuestion** call with concrete options,
-then continue without further checkpoints.
+**Read `spec.md` in this skill's directory and follow it end to end.** Every item gets a spec: the
+session sizes it S, M or L, draws the mockup for a visible change, posts a `<!-- sidebar:spec -->`
+comment on the issue, has an independent reviewer check it (`/plan-review` in spec mode; an S skips
+the review), and then either builds at once or stops for the owner. It stops when the reviewed spec
+has an open question, a visible change, a high tier or an L size — and then **builds nothing until
+the owner's own words**, never proceeding on its defaults after a wait. Any other spec goes straight
+on to §5, and the owner reads it on the pull request.
+
+What the old Gate 1 asked about — edges, failure, two readings that diverge, a deferred decision,
+an uncheckable *Done when*, a conflict with the build spec (§3), a dependency or the code — now
+goes under the item spec's *Questions*, each with a default. Routine judgement still never becomes a question.
 
 ## 5. Branch off the fresh default branch — never commit to it directly
 
@@ -306,16 +312,17 @@ git remote show origin | sed -n 's/.*HEAD branch: //p'           # <default-bran
 git switch -c <N>-<slug> origin/<default-branch>                  # e.g. 41-issues-roadmap
 ```
 
-If the working tree has unrelated changes, stop and report rather than sweeping them in. Cut from
-the **freshly fetched** default branch. **Name it `<issue-number>-<slug>`**, slug from the title with
+If the working tree has unrelated changes, stop and report rather than sweeping them in. A visible
+change's branch already exists — `spec.md` §2 cut it for the mockup — so stay on it. Otherwise cut
+from the **freshly fetched** default branch. **Name it `<issue-number>-<slug>`**, slug from the title with
 the alias stripped — what GitHub's own *Create a branch* button produces. An item picked up earlier
 on an `rm-NN-*` branch **keeps that branch**; never make a second one — see *Resuming*.
 
 ## 6. Implement
 
-Build what the item specifies, following the code repo's `CLAUDE.md`. **Hold the item's scope** —
-work it didn't foresee goes in your report, naming the issue it belongs to or that it needs one
-(`/roadmap-new`). Where the item records a decision and its reasoning, implement that decision;
+Build what the item specifies, as the reviewed spec reads it (§4), following the code repo's
+`CLAUDE.md`. **Hold the item's scope** — work it didn't foresee goes in your report, naming the
+issue it belongs to or that it needs one (`/roadmap-new`). Where the item records a decision and its reasoning, implement that decision;
 re-deriving it is how it gets quietly reversed. **British English** in prose, comments and commit
 text. If reality contradicts the item mid-build, **stop and say so** — don't reshape the requirement
 to fit what you built; that lands a false Delivered comment.
@@ -490,8 +497,8 @@ the review-loop verdict; on a cloud session in an opted-in repo, that the PR was
 and what its check reported (or that it could not be marked ready and the owner was asked to) — on a
 Mac, that the check was skipped and the PR left a draft; on a run that skipped Gate 2, everything §8
 would have reported — above all **decisions and open points** and **how to try it** — since this
-report is the first time the owner sees the work; the start and Delivered comment URLs; anything
-deferred or out of scope; and that **the PR is a draft — or marked ready, on a cloud session in an
+report is the first time the owner sees the work; the start, spec, `spec` stage and Delivered
+comment URLs; anything deferred or out of scope; and that **the PR is a draft — or marked ready, on a cloud session in an
 opted-in repo — and the issue stays open until the owner merges it and runs `/roadmap-done`**. Then
 **name the item you would pick up next and why** — one line, from open issues whose dependencies are
 all closed as completed — and say plainly that **the owner applies `intent:next` themselves** (one
@@ -504,7 +511,9 @@ Work out where it got to — `git log`, `git status`, `gh pr list --head <branch
 `list_pull_requests`, the issue's comments — say so, and rejoin: still implementing, waiting at
 Gate 2, reviewed but unshipped, or shipped with the Delivered comment outstanding. **A resume is a
 pick-up: post a new start comment (§2) with `branch:` set and the paragraph stating the real state**,
-and make sure `in-progress` is on. Never edit the earlier comment. Past Gate 2, pick up at the
-matching step of §9 — and a resume on a cloud session that finds the item waiting at Gate 2 goes
+and make sure `in-progress` is on. Never edit the earlier comment. **Read the newest spec comment
+and the newest `spec` stage naming it** (`spec.md`): one that waits on the owner still waits, unless
+their words since approve or answer it; no spec yet means Gate 1 is still to run. Past Gate 2,
+pick up at the matching step of §9 — and a resume on a cloud session that finds the item waiting at Gate 2 goes
 on into §9 too, since that gate is not for the web (*Touch points*). Say in the report that the
 earlier session stopped for a local test that was never recorded as done.

@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: Loop an independent Fable sub-agent review and fix cycle over markdown plans — roadmap items, build specs, project READMEs — until Fable judges them clean. For intent-only repos (e.g. Open-Road) where review-loop's code dimensions don't apply. Findings too big to fix now, and owner-only calls, are recorded in the project's deferred-review log — never silently ignored.
+description: Loop an independent Fable sub-agent review and fix cycle over markdown plans — roadmap items, build specs, project READMEs — until Fable judges them clean. For intent-only repos (e.g. Open-Road) where review-loop's code dimensions don't apply. Also has a slim spec mode, `/plan-review spec #N <comment URL> <file>`, that reviews one roadmap item's spec comment before any code and posts the verdict on the issue as its `spec` stage. Findings too big to fix now, and owner-only calls, are recorded in the project's deferred-review log — never silently ignored.
 user-invocable: true
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash, Agent, SendMessage
 ---
@@ -30,6 +30,10 @@ From `$ARGUMENTS`:
 - An item id (e.g. `RM-05`), file, directory, or project name → that scope, plus everything that
   references it.
 - `"all"` or a project folder → audit that whole plan set against the repo's rules.
+- `spec #<N> <spec comment URL> [<file>]` → **spec mode**: one roadmap item's spec comment, reviewed
+  before any code. Read *Spec mode* below and follow it instead of the rest of this section and
+  *The loop*'s round 1 prompt; the relay, fix, self-review and re-review steps still apply as it
+  says.
 
 **Not for recording an item done.** This loop is for plans that are new or restructured — a newly
 written item, a renumbering, a deliberate `depends_on` rework, a spec reconciliation — so that an
@@ -42,6 +46,93 @@ Run `git status` and `git branch --show-current` first. Then **identify the repo
 documents** — the schema/contract doc (e.g. `SCHEMA.md`), the repo-root CLAUDE.md, and any
 per-project CLAUDE.md/README covering the scope — and name them in the reviewer's prompt. Report the
 resolved scope before starting round 1.
+
+## Spec mode — one spec, before any code
+
+What `/roadmap-item` runs at its Gate 1 (`roadmap-item/spec.md` §4), and what anyone can run by hand
+on a spec comment. The review is small because the spec is: a page, judged on whether it can be
+built as written. It posts its verdict to the issue itself, so the board sees it whichever skill
+called it.
+
+**The shape is saintsim/Sidebar's `docs/item-flow.md`** (*The spec comment*, *The `spec` stage*),
+and `sidebar/issues.py` is the authority on it. Read it from GitHub, not from memory:
+`gh api repos/saintsim/Sidebar/contents/docs/item-flow.md --jq .content | base64 -d`. If it cannot
+be read, say so and stop: a shape checked against a remembered copy is the one that rots.
+
+**Inputs.** The issue `#<N>` on the repo you are in, the spec comment's URL, and the local file
+holding the spec's text. No file given → write the comment's body to one in the scratchpad
+(`gh api repos/<owner>/<repo>/issues/comments/<id> --jq .body`). The file is what gets fixed; the
+posted comment is **never edited or deleted** — a spec, like a start comment, is append-only.
+
+**The reviewer.** One Fable sub-agent, spawned and re-used exactly as in *The loop* (same model,
+medium effort, review only, the same agent id for every round). Give it the spec file, the issue
+body (`gh issue view <N>`, or `gh api repos/<owner>/<repo>/issues/<N>` where `gh issue` is
+refused), every `Depends on:` issue, the repo's `CLAUDE.md`, `docs/item-flow.md`, and the
+definitions of size, lane, tier and visible from `roadmap-item/spec.md` §1 — read from the
+`roadmap-item` skill's directory (`~/.claude/skills/roadmap-item/spec.md`, or this repo's copy). If
+no copy is installed, say so, and tell the reviewer to judge those values on their plain meaning.
+Ask it to read the code the spec's *Touches* names, at the spec's `sha` or `branch`, and to check:
+
+1. **Divergence** — would two sensible builders, reading only this spec, build different things?
+   Is each Behaviour criterion observable, rather than a restatement of the intent?
+2. **Contradiction** — with `CLAUDE.md`, a contract another repo reads, a dependency, the issue's
+   *Scope*, *Done when* or *Deliberately not*, or the code as it stands.
+3. **Testability** — every Behaviour criterion has a Proof entry that would actually show it, and
+   no Proof entry names a criterion that does not exist.
+4. **Shape** — the yaml block parses and survives every *Dropped whole* rule in `docs/item-flow.md`;
+   `questions:` equals the number under *Questions*; an M or L carries the eight headings in order,
+   an S its three; the cap (one screen, under ten criteria) holds, or the size is L.
+5. **The values** — size, lane, tier and visible fit the definitions. An S that is visible, high-tier
+   or carries a question is wrong by definition.
+6. **Questions** — each one genuinely blocks the build and carries a default; none is routine
+   judgement. Name any blocking question the spec missed, and list separately every question **only
+   the owner can settle**.
+
+It returns numbered findings with severities and the verdicts of *The loop* (`NEEDS_WORK`,
+`CLEAN_AFTER_NITS`, `CLEAN`), plus its list of owner questions.
+
+**Each round** relay the findings in full, fix them in the file, self-review, and send the fixes back
+to the same reviewer, as *The loop* says. An owner question goes into the spec's *Questions* with
+your default, and `questions:` is raised to match — it is not yours to answer. **Nothing in spec
+mode is deferred**: a finding you cannot settle becomes a question for the owner instead, because a
+deferred flaw in a spec is built in.
+
+**Cap: three rounds.** A spec that has not converged by then goes to the owner: put each open
+finding under *Questions* with your default, and finish.
+
+**When it ends:**
+1. **If the file differs from the posted comment, post it as a new comment** — the revised spec,
+   exactly the text the reviewer last read. It is now the newest spec, and the one the stage names.
+2. **Post the `spec` stage**, naming that spec by its comment id. The verdict is **`questions`** when
+   the final spec has `questions:` above 0, and **`clean`** otherwise. `round` is the number of
+   review rounds run. `by: fable`. `session` is the calling session's start-comment value, or left
+   out when there is none.
+
+````markdown
+<!-- sidebar:stage -->
+**Spec reviewed** · round 2 · clean
+
+```yaml
+stage: spec
+verdict: clean
+round: 2
+spec: 8259438664
+by: fable
+session: 9f2c1e04-7a3b-4d51-8c6e-2b0f4a7d9e13
+```
+
+Fable returned CLEAN after two rounds; round 1 made criterion 3 observable and fixed its Proof.
+````
+
+Never write `approved` or `answered`: those are the owner's words, posted by the session they said
+them to. Post both comments as `/roadmap-item` posts the spec — `gh issue comment <N> --body-file
+<file>`, else `gh api repos/<owner>/<repo>/issues/<N>/comments -F body=@<file>`, else the
+`mcp__github__*` comment tool — and if none works, **print each exact comment and ask the user to
+post it**, the revised spec first, since the stage must name its id.
+
+**Report** the verdict, the rounds, every finding and how it was fixed, the owner questions added,
+and the URLs of the final spec and of the stage. Spec mode commits nothing: the spec lives on the
+issue.
 
 ## The loop
 
