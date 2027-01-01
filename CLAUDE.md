@@ -119,7 +119,9 @@ change may not leave such a file longer than its figure, so adding to one means 
 much from it. A cut lowers the figure in the same change: `./check-length.sh --update` does it. The
 check fails until it does, so the slack cannot be spent later. **Figures only go down.** Raising
 one, or adding a file to the baseline, fails the check against the default branch's copy and is a
-review finding whatever the reason. A new file fits the budget from the start.
+review finding whatever the reason. A branch behind the default branch can read as a raise: merge
+the default branch in, then re-run. A new file fits the budget from the start, and a renamed or
+split file is a new file.
 
 **What a skill keeps:** the instruction; the exact strings a session must reproduce (markers, yaml
 keys, commands); what to do in each failure case; and the judgement calls that are not obvious.
