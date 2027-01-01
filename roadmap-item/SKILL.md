@@ -29,15 +29,16 @@ grep -E '^(repo|kind|path):' "$(git rev-parse --show-toplevel)/.roadmap"
   matching its remote against each item's `repos:`; follow that, and if it resolves to nothing, ask.
 
 Both flows share the same shape — resolve the item, mark the pick-up (issues flow), read before you
-build, Gate 1 if the item is too thin, branch, implement, verify, Gate 2 for the user to test, then
-**`/ship-now` to a draft PR, `/review-loop` over that PR**, and record the result — and
-the same rules: **`intent` is hand-owned** — the only word either flow writes is `intent:now` at
-pick-up on the issues flow, because *work on #41* is the owner instructing that the item is current
-rather than anything read off the code, and the markdown flow writes no intent at pick-up at all;
-neither ever writes `next`, `later` or `idea`, or closes an item. PRs open as **drafts**;
-British English. What differs is where the item lives and how completion is recorded (a paired
-Open-Road PR for markdown; a Delivered comment on the issue for issues, with the owner's
-`/roadmap-done` closing it once the PR has merged).
+build, Gate 1 (issues flow: a reviewed spec on the issue, `spec.md`; markdown flow: a question only
+if the item is too thin), branch, implement, verify, Gate 2 for the user to test, then **`/ship-now`
+to a draft PR, `/review-loop` over that PR**, and record the result — and the same rules: **`intent`
+is hand-owned** — the only word either flow writes is `intent:now` at pick-up on the issues flow,
+because *work on #41* is the owner instructing that the item is current rather than anything read
+off the code, and the markdown flow writes no intent at pick-up at all; neither ever writes `next`,
+`later` or `idea`, or closes an item. PRs open as **drafts**; British English. What differs is where
+the item lives and how completion is recorded (a paired Open-Road PR for markdown; a Delivered
+comment on the issue for issues, with the owner's `/roadmap-done` closing it once the PR has
+merged).
 
 **Gate 2 is for a Mac.** It exists so the owner can try the change on the machine it was built on;
 a session on claude.ai or the Claude phone app has no local checkout for them to try, and the owner
@@ -50,5 +51,6 @@ ever merges it. The surface is the one the issues flow already measures for the 
 (`issues.md` §2), and each flow says where it runs that test. On a Mac the gate stays.
 
 If the user's opening message waives the second gate — "don't wait for me to test", "go all the way
-through", or equivalent — say so at the start and run straight through, in either flow. The reverse
-holds on a cloud session: "stop for me to test" or equivalent keeps the gate.
+through", or equivalent — say so at the start and run straight through Gate 2, in either flow — it
+never skips a spec that stops for the owner (`spec.md` §5). The reverse holds on a cloud session:
+"stop for me to test" or equivalent keeps the gate.
