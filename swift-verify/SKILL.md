@@ -74,6 +74,8 @@ back:
 xcrun simctl create "swift-verify-<os>" <device-type-id> <runtime-id>
 ```
 
+State the destination you settled on, and why, in your first message of the run.
+
 ### Long commands
 
 `xcodebuild` routinely outruns a foreground timeout. Run each one **in the background**, tee'd to a
@@ -185,30 +187,8 @@ UI skill trusts it and skips the work.
 
 ## 6. Post the stage on the item
 
-Only after a run past preflight, on a clean `git status --porcelain`: an uncommitted fix means no SHA
-names what went green. The item is the open PR's `Refs #N` or `Refs <owner>/<repo>#N`
-(`gh api 'repos/<owner>/<repo>/pulls?state=open&head=<owner>:<branch>' --jq '.[].body'`), else —
-where `.roadmap` says `kind: github-issues` — the branch (`41-…` → #41). Several items, a branch
-disagreeing with `Refs`, or no `roadmap` label: post nothing. Shape: Sidebar's `docs/item-flow.md`,
-keys verbatim:
-
-````markdown
-<!-- sidebar:stage -->
-**Verified** · swift-verify · clean
-
-```yaml
-stage: verified
-verdict: clean
-by: swift-verify
-sha: 4f2a9c1
-```
-
-214 unit tests passed on iPhone 17 Pro; UI suites not run.
-````
-
-`failed` if anything is still red; `sha` is `git rev-parse --short HEAD`; never `by: owner`.
-Post with `gh api repos/<owner>/<repo>/issues/<N>/comments -F body=@<file>`;
-failing that, print it and ask the user to post it.
+**Read `stage.md` beside this file, then post the stage comment it gives**, or say in the report why
+none was posted.
 
 ## 7. Report
 

@@ -3,6 +3,7 @@
 Where the PR's item is a roadmap issue, the verdict goes on it as a `<!-- sidebar:stage -->`
 comment, whether `/roadmap-item` called the loop or the owner ran it by hand. The shape is
 saintsim/Sidebar's `docs/item-flow.md` (*The stage comment*); a stage that breaks it is dropped whole.
+Append-only: never edit an earlier stage, and never post one per round.
 
 **The reviewed code must be a pushed commit on an open PR**, or post nothing:
 
@@ -15,16 +16,17 @@ saintsim/Sidebar's `docs/item-flow.md` (*The stage comment*); a stage that break
 **Resolve the item, in this order:**
 
 1. **The PR body's `Refs`.** `Refs <owner>/<repo>#N` names that repo's issue whatever `.roadmap`
-   says; a bare `Refs #N` counts only where this repo's `.roadmap` says `kind: github-issues`.
-2. **Else the branch**, with that same `.roadmap`: `41-…` → #41; `rm-NN-*` → the issue titled
-   `RM-NN — …`.
+   says, and the label read and the comment go to that repo; a bare `Refs #N` counts only where
+   this repo's `.roadmap` says `kind: github-issues`.
+2. **Else the branch**, only where `.roadmap` says `kind: github-issues`: `41-…` → #41; `rm-NN-*`
+   → the issue titled `RM-NN — …`.
 3. **The issue carries the `roadmap` label**: `issue_read` (`get_labels`), or
    `gh api repos/<owner>/<repo>/issues/<N> --jq '.labels[].name'`.
 
 Post nothing, and say why in the report, when: a gate above fails; nothing resolves; several items
 are named; the branch's number and a bare `Refs #N` disagree; the issue is unlabelled. Where the
-labels cannot be read, or a gate fails only because the code is not pushed yet, also print the
-comment for the owner to post.
+labels cannot be read, or a gate fails because the code is not yet pushed or not yet on an open PR,
+also print the comment for the owner to post.
 
 Post one comment, keys verbatim:
 
@@ -56,7 +58,8 @@ Fable returned CLEAN after three rounds; one finding deferred as #57.
 
 **A clean review is not a verification.** Report that the item waits for the owner to test the
 PR's head. Only if the owner then says, in their own words, that they tested it and it is good, post
-their stage at the head they tested (ask if it has moved); a reported problem is `verdict: failed`:
+their stage at the head they tested (ask if it has moved); a reported problem is `verdict: failed`,
+headed **Verified** · by the owner · failed:
 
 ````markdown
 <!-- sidebar:stage -->

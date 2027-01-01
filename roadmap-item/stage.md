@@ -36,7 +36,8 @@ Built and committed; waiting for the owner to try it.
 When the owner says they tested it and it is good — the go-ahead that ends Gate 2, or the same words
 later in any session on the item — post this at **the commit they tested**: the latest `testing`
 stage's `sha`, or the `reviewed` stage's when they verify the PR after review. A reported problem
-is the same shape with `verdict: failed`, posted before you start fixing.
+is the same shape with `verdict: failed`, headed **Verified** · by the owner · failed, posted before
+you start fixing.
 
 ````markdown
 <!-- sidebar:stage -->
@@ -54,5 +55,5 @@ The owner tested it at Gate 2 and gave the go-ahead.
 
 **Never without those words**: not a green build, a clean review, a skipped gate or silence. A
 go-ahead that says they did not test ("haven't tried it, ship it anyway") posts nothing, and nor
-does a bare `/ship-now` on a session whose Gate 2 never ran. If the head has moved since the last
-`testing` or `reviewed` stage and you cannot tell which commit they tested, ask.
+does a bare `/ship-now` or "ship it" on a session whose Gate 2 never ran. If the head has moved since
+the last `testing` or `reviewed` stage and you cannot tell which commit they tested, ask.

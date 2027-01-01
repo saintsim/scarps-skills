@@ -181,9 +181,7 @@ out.
 
 **The heading names the machine, not the author.** `claude.ai` for a web session, the hostname for
 a local one — the same words the board uses, so the comment reads the same on a phone and on the
-issue page. GitHub itself cannot help here: it attributes every issue and comment to whoever's token
-posted, which is the owner's on both surfaces, so the issue page will say *saintsim* whatever
-machine did the work. This line and the `yaml` block below it are the only places the real answer
+issue page. GitHub credits every comment to the owner's token, whatever machine posted it. This line and the `yaml` block below it are the only places the real answer
 is ever written down.
 
 ````markdown
@@ -335,7 +333,8 @@ such. **After fixing a bug, revert the fix and re-run** — if the suite still p
 straight to §9 (*Touch points*); what this section would have reported goes in the final report
 instead.
 
-Commit on the branch, then **stop** and report: the **item** (number, alias, title, what it asked
+Commit on the branch, **read `stage.md` beside this file and post the `testing` stage it gives**,
+then **stop** and report: the **item** (number, alias, title, what it asked
 for) and **branch**; **what changed**, by file or area; **verification** — every command and its
 actual result, and anything you couldn't run; **how to try it**; **decisions and open points**; and
 **what happens next** — on their go-ahead `/ship-now` opens the draft PR, `/review-loop` then reviews
@@ -346,7 +345,7 @@ Do **not** run `/ship-now` or `/review-loop` yet — the evidence must describe 
 the user reports a problem, fix it on the same branch, re-verify, and hand back again — the gate
 repeats; the skill does not restart.
 
-**Read `stage.md` beside this file before you stop or record the owner's verdict.**
+**Read `stage.md` beside this file before you record the owner's verdict.**
 
 ## 9. On the go-ahead — ship, review, deliver
 
@@ -364,7 +363,8 @@ loop is clean, and nobody merges a draft. On a cloud session in a repo whose def
 so the repo's check runs on reviewed code; everywhere else, a Mac included, it stays a draft. Either
 way **nothing here merges**.
 
-**After a go-ahead that tested it, post the owner's `verified` stage first** (`stage.md`).
+**After a go-ahead that tested it, read `stage.md` beside this file and post the owner's
+`verified` stage first.**
 
 1. **`/ship-now`** — re-lints, updates docs, commits, pushes and opens the **draft** PR. `/ship-now` §8
    owns the title (it mirrors the commit subject); do not impose one here, and never a hardcoded

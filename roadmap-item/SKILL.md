@@ -38,7 +38,7 @@ off the code, and the markdown flow writes no intent at pick-up at all; neither 
 `later` or `idea`, or closes an item. PRs open as **drafts**; British English. What differs is where
 the item lives and how completion is recorded (a paired Open-Road PR for markdown; a Delivered
 comment on the issue for issues, with the owner's `/roadmap-done` closing it once the PR has
-merged). The issues flow records the middle as `<!-- sidebar:stage -->` comments (`issues.md` §8).
+merged). The issues flow records the middle as `<!-- sidebar:stage -->` comments (`stage.md`).
 
 **Gate 2 is for a Mac.** It exists so the owner can try the change on the machine it was built on;
 a session on claude.ai or the Claude phone app has no local checkout for them to try, and the owner

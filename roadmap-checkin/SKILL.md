@@ -157,8 +157,8 @@ rather than claiming one. Missing only `in-progress` → add just that.
 ## 4. Afterwards — the owner's verdict
 
 Only when the owner says, in their own words, that they tested it and it is good (`clean`) or
-reports a problem (`failed`) — never on a green build, a review or silence — post a stage at the
-commit they tested (ask if unsure). Shape: Sidebar's `docs/item-flow.md`, keys verbatim:
+reports a problem (`failed`) — never on a green build, `/swift-verify`, a review or silence — post a stage at the
+commit they tested (`git rev-parse --short HEAD`; ask if unsure). Shape: Sidebar's `docs/item-flow.md`, keys verbatim:
 
 ````markdown
 <!-- sidebar:stage -->
@@ -174,7 +174,7 @@ sha: 4f2a9c1
 Tested on the Mac: good.
 ````
 
-Add `session` from §3 if it was established. Post as *GitHub access* says.
+Add `session` from §3 if established. Post per *GitHub access*; no other stage.
 
 ## Report
 

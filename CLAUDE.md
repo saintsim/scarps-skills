@@ -66,7 +66,7 @@ The shapes a skill here writes are parsed elsewhere, and a change touches every 
 | `roadmap-item/issues.md`, `roadmap-checkin/SKILL.md` | here | write the **start** comment (`<!-- sidebar:start -->`) |
 | `roadmap-item/spec.md` | here | writes the **spec** comment and the owner's `spec` stage |
 | `plan-review/SKILL.md` (*Spec mode*) | here | writes the reviewer's `spec` stage and any revised spec |
-| `roadmap-item/stage.md`, `review-loop/stage.md`, `swift-verify/SKILL.md`, `roadmap-checkin/SKILL.md` | here | write the build's **stage** comments (`<!-- sidebar:stage -->`) |
+| `roadmap-item/stage.md`, `review-loop/stage.md`, `swift-verify/stage.md`, `roadmap-checkin/SKILL.md` | here | write the build's **stage** comments (`<!-- sidebar:stage -->`) |
 | `roadmap-item/issues.md` | here | writes the **Delivered** comment (`<!-- sidebar:delivered -->`) |
 | `Parsing/`, `Model/Models.swift` | [saintsim/SidePocket](https://github.com/saintsim/SidePocket) | reads them on the phone |
 
