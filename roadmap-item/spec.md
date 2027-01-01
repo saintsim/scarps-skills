@@ -304,6 +304,6 @@ sent back to write one.
 | `clean`, nothing in §5's four held | build |
 | `clean` with one of the four held, or `questions` | still waiting: stop as §5 says, unless the owner's words since approve or answer it |
 | `approved` | build |
-| `answered` and no newer spec, size M or S | fold their answers into a revised spec (§5) |
+| `answered` and no newer spec, size M or L before a split was agreed | fold their answers into a revised spec (§5) |
 | `answered` on an L whose split the owner agreed | raise any part not yet raised (§5) and build nothing |
 | a build stage or Delivered comment newer than the spec | the spec is retired: rejoin the build where `issues.md` *Resuming* says |
