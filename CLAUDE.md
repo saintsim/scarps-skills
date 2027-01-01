@@ -55,7 +55,7 @@ draft PR (pushing, or running `/ship-now` when there is none) on every surface �
 session in an opted-in repo, marking it ready (*Conventions*). **Neither ever asks whether to ship
 or push**: those questions have one answer, and asking only parks the session.
 
-## The start and spec comments are a contract shared with two other repos
+## The start and spec comments are a contract shared with other repos
 
 The shapes a skill here writes are parsed elsewhere, and a change touches all three:
 
@@ -73,7 +73,8 @@ verbatim; the heading line and the paragraph under the block are prose and are n
 **A spec is append-only, like a start** — a revision is a new comment and the newest stands — and
 **`approved` and `answered` are written only on the owner's own words**, like intent. A session
 that stops for the owner at its spec builds nothing until they speak, and never proceeds on its
-defaults after a wait.
+defaults after a wait — on a cloud session too, and whatever the opening message waived: those skip
+Gate 2, not the spec's stop.
 
 ## Writing a skill
 

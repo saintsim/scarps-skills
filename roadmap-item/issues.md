@@ -31,7 +31,8 @@ the issue first, so even a run that stops at Gate 1 is already visible on the bo
 two, stop only where a step says stop — otherwise run unattended: don't ask permission to read,
 comment, branch, implement, or fix your own build breaks. If the opening message waives the second
 gate — "don't wait for me to test", "go all the way through", or equivalent — **skip Gate 2**: say
-so at the start and run §8 straight into §9.
+so at the start and run §8 straight into §9. **A waiver never reaches Gate 1's stop**, and neither
+does a cloud session: the spec stops for the owner on every surface when `spec.md` §5 says so.
 
 **On a cloud session Gate 2 is skipped without being asked.** §2 has already measured the surface
 for the start comment; when it came out **`surface: web`**, the owner is on claude.ai or the phone,
@@ -86,7 +87,7 @@ is silent: nothing downstream catches it.
 before branching, before a line of code.** These are the same three marks `/roadmap-checkin` writes
 on its own, and they are what tell a board the item is in hand. A pick-up that stalls at Gate 1,
 runs long, or is abandoned half-read still has to be visible, so nothing else comes first: not the
-dependencies' bodies, not the item's spec, not Gate 1. The only thing ahead of them is §1's
+dependencies' bodies, not the build spec, not Gate 1's spec. The only thing ahead of them is §1's
 blocked check, which decides whether there is a pick-up at all.
 
 The durable "started" mark, readable from any machine and from the web, and always ahead of the
@@ -511,9 +512,9 @@ Work out where it got to — `git log`, `git status`, `gh pr list --head <branch
 `list_pull_requests`, the issue's comments — say so, and rejoin: still implementing, waiting at
 Gate 2, reviewed but unshipped, or shipped with the Delivered comment outstanding. **A resume is a
 pick-up: post a new start comment (§2) with `branch:` set and the paragraph stating the real state**,
-and make sure `in-progress` is on. Never edit the earlier comment. **Read the newest spec comment
-and the newest `spec` stage naming it** (`spec.md`): one that waits on the owner still waits, unless
-their words since approve or answer it; no spec yet means Gate 1 is still to run. Past Gate 2,
+and make sure `in-progress` is on. Never edit the earlier comment. **Read the spec comments and
+their `spec` stages, and act on them as `spec.md` §7 says** — a spec waiting on the owner still
+waits, and Gate 1 runs only when the branch carries no commit beyond a mockup. Past Gate 2,
 pick up at the matching step of §9 — and a resume on a cloud session that finds the item waiting at Gate 2 goes
 on into §9 too, since that gate is not for the web (*Touch points*). Say in the report that the
 earlier session stopped for a local test that was never recorded as done.

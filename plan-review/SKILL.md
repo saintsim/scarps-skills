@@ -56,8 +56,19 @@ called it.
 
 **The shape is saintsim/Sidebar's `docs/item-flow.md`** (*The spec comment*, *The `spec` stage*),
 and `sidebar/issues.py` is the authority on it. Read it from GitHub, not from memory:
-`gh api repos/saintsim/Sidebar/contents/docs/item-flow.md --jq .content | base64 -d`. If it cannot
-be read, say so and stop: a shape checked against a remembered copy is the one that rots.
+`gh api repos/saintsim/Sidebar/contents/docs/item-flow.md --jq .content | base64 -d`. saintsim/Sidebar
+is private, so a session whose token cannot reach it — a cloud session in another repo may well be
+one — falls back to the rules below, and tells the reviewer and the report that it did. They are
+copied from that file at Sidebar `22a6f9a`, read 2027-01-01, and the live file wins wherever the two
+differ:
+
+- A spec is **dropped whole** when its ```` ```yaml ```` block is missing or does not parse; `size`
+  is not S, M or L, `lane` not logic, look or play, or `tier` not low, normal or high; `visible` is
+  not the word `true` or `false`; `questions` is not a whole number from 0 to 999; or there is
+  neither a 7–40 hex `sha` nor a `branch`. `session` is lenient.
+- A `spec` stage is **dropped** when `verdict` is not `clean`, `questions`, `approved` or
+  `answered`; `approved` or `answered` lacks `by: owner`; or `spec` is neither a comment id nor a URL
+  ending `#issuecomment-<id>`. It carries no `sha`.
 
 **Inputs.** The issue `#<N>` on the repo you are in, the spec comment's URL, and the local file
 holding the spec's text. No file given → write the comment's body to one in the scratchpad
@@ -101,8 +112,10 @@ deferred flaw in a spec is built in.
 finding under *Questions* with your default, and finish.
 
 **When it ends:**
-1. **If the file differs from the posted comment, post it as a new comment** — the revised spec,
-   exactly the text the reviewer last read. It is now the newest spec, and the one the stage names.
+1. **If the file differs from the posted comment, post it as a new comment** — the revised spec, as
+   the file stands after the last fixes (nits fixed under `CLEAN_AFTER_NITS`, or open findings moved
+   under *Questions* at the cap, with `questions:` re-counted). It is now the newest spec, and the
+   one the stage names.
 2. **Post the `spec` stage**, naming that spec by its comment id. The verdict is **`questions`** when
    the final spec has `questions:` above 0, and **`clean`** otherwise. `round` is the number of
    review rounds run. `by: fable`. `session` is the calling session's start-comment value, or left
@@ -128,7 +141,8 @@ Never write `approved` or `answered`: those are the owner's words, posted by the
 them to. Post both comments as `/roadmap-item` posts the spec — `gh issue comment <N> --body-file
 <file>`, else `gh api repos/<owner>/<repo>/issues/<N>/comments -F body=@<file>`, else the
 `mcp__github__*` comment tool — and if none works, **print each exact comment and ask the user to
-post it**, the revised spec first, since the stage must name its id.
+post it**: the revised spec first, then wait for them to give its URL, and only then compose the
+stage naming its id.
 
 **Report** the verdict, the rounds, every finding and how it was fixed, the owner questions added,
 and the URLs of the final spec and of the stage. Spec mode commits nothing: the spec lives on the

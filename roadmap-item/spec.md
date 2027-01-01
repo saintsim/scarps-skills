@@ -15,7 +15,7 @@ its parser, `sidebar/issues.py`, is the authority. Keep the markers, the yaml fe
 none. The heading line and the prose under the block are not parsed.
 
 **Order:** §1 size → §2 mockup (a visible change only) → §3 write and post → §4 review → §5 build
-or stop. All of it comes after `issues.md` §2's three marks and §3's reading, and before the first
+or stop. §6 is not a step; §7 is for a resume. All of it comes after `issues.md` §2's three marks and §3's reading, and before the first
 code commit.
 
 ## 1. Size it — S, M or L — and set lane, tier and visible
@@ -24,22 +24,27 @@ Read the code the item will touch first: a spec written from the issue alone res
 Then set five values, each a call the owner could make the other way, so a doubtful one also goes
 under *Assumptions*:
 
+- **`visible`** — `true` if the change shows in the **running product's UI or output**: a screen,
+  a notification, copy, a colour, an error message, what a command prints. Source, docs, comments,
+  tests, a README and a skill's own text are never visible. Write the word `true` or `false`, never
+  `yes` or `no`, which the parser refuses. Even a one-word change to UI copy is visible, and so at
+  least M (below) — the price of the owner seeing every visible change before it is built.
 - **`lane`** — **`look`** if it changes what the owner sees (layout, copy, colour, an icon);
   **`play`** if it changes how something behaves under their hands (a gesture, motion, timing, what
-  a tap does); **`logic`** otherwise — an engine, a parser, data, a skill's text.
-- **`visible`** — `true` if anything the owner can see or feel changes. `look` and `play` are always
-  `true`; `logic` usually `false`, but a new error message is `true`. Write the word `true` or
-  `false`, never `yes` or `no`, which the parser refuses.
+  a tap does); **`logic`** otherwise — an engine, a parser, data, a skill's text. `look` and `play`
+  are always `visible: true`; `logic` usually `false`, but a new error message is `true`.
 - **`tier`** — **`high`** if it changes a shape another repo reads (a marked comment, a wire
   format, an API), deletes or migrates the user's data, touches credentials, permissions or money,
-  or would be hard to undo once merged; **`low`** if it changes no behaviour (docs, comments, tests
-  alone); **`normal`** otherwise.
+  or would be hard to undo once merged; **`low`** if nothing that runs changes — docs, comments,
+  a README or tests alone (in a repo of skills, a skill's text runs: editing it is not `low`);
+  **`normal`** otherwise.
 - **`size`**:
   - **S** — one observable behaviour, in about one file: a typo, a one-file fix. **An S is never
     visible, never `tier: high` and has no open question** — each of those needs the review and
     the owner's stop that S skips, so any one of them makes it M.
-  - **L** — the spec will not fit **one screen of text with under ten Behaviour criteria**, or the
-    item is really two or more deliverables. L stops for the owner and proposes a split (§5).
+  - **L** — the item's full spec would not fit **one screen of text with under ten Behaviour
+    criteria**, or the item is really two or more deliverables. An L spec does not try to be that
+    full spec: it proposes a split instead (§3), and always stops for the owner (§5).
   - **M** — everything else.
 - **`questions`** — how many questions **block the build**: ones where two sensible builders would
   diverge and neither the item, the code nor `CLAUDE.md` decides. Routine judgement — naming, file
@@ -66,8 +71,9 @@ changes`.
 
 ## 3. Write it and post it
 
-Fetch first, so the commit is current: `git fetch --quiet origin`. Then write the spec to a file in
-the scratchpad (the review reads that file), and post it as a new comment.
+Fetch first, so the commit is current: `git fetch --quiet origin`, and find the default branch with
+`git remote show origin | sed -n 's/.*HEAD branch: //p'` (as `issues.md` §5 does). Then write the
+spec to a file in the scratchpad (the review reads that file), and post it as a new comment.
 
 **M and L — the full form** (Sidebar's worked example, with this skill's values):
 
@@ -114,9 +120,18 @@ session: 9f2c1e04-7a3b-4d51-8c6e-2b0f4a7d9e13
 - **`sha`** is `git rev-parse --short origin/<default-branch>` — the code the spec was read against.
   **`branch`** is the item's branch when §2 cut it, else the default branch's name. Both are written;
   the parser needs at least one.
-- **`session`** is the same value as this pick-up's start comment (`issues.md` §2). If §2 could not
+- **`session`** is this pick-up's own: on a Mac the start comment's uuid; on a cloud session the
+  start comment's `link` (`https://claude.ai/code/session_…`), since `docs/item-flow.md` takes a
+  uuid or a claude.ai link and the bare `session_…` id is neither. If `issues.md` §2 could not
   establish one, leave the key out — a spec, unlike a start, is posted without it.
 - **Cap:** one screen of text and under ten Behaviour criteria. Past it, the size is L.
+
+**L — the split, in the same form.** Still all eight headings, but about the split, not the whole
+item: *Intent* says why it is too big for one build; *Behaviour* has one criterion per proposed
+part, each naming what that part delivers; *Questions* carries the split itself as question 1 —
+"Split #<N> into: (a) …, (b) …, (c) …? — default: yes; on your word this session raises each part
+with `/roadmap-new` and builds none of them" — so `questions:` is at least 1. An L spec is reviewed
+(§4) like an M, since the reviewer's job there is to check the split covers the item.
 
 **S — three lines and the block.** Same marker, same keys, `size: S`, `visible: false`,
 `questions: 0`; under the block, one line each for **Intent**, **Behaviour** and **Proof**, in that
@@ -142,7 +157,7 @@ session: 9f2c1e04-7a3b-4d51-8c6e-2b0f4a7d9e13
 
 **Behaviour** 1. Every mention of the skill in `README.md` reads `/ship-now`.
 
-**Proof** 1 → `grep -n '/ship\b' README.md` finds none.
+**Proof** 1 → `grep -nE '/ship([^-]|$)' README.md` finds none.
 ````
 
 **Append-only, like the start comment: never edit a spec.** A revised spec is a new comment, and the
@@ -156,7 +171,9 @@ number after `#issuecomment-`.
 ## 4. The review — M and L only
 
 **S skips the review** and goes straight to §5's build. It posts no `spec` stage, so a board reads
-the S item as *spec in review* until the build's first stage or Delivered comment retires it.
+the S item as *spec in review* until a build marker posted after the spec retires it — today the
+Delivered comment, since no skill here posts a build stage until saintsim/scarps-skills#22 lands.
+The state does not count towards the owner's *needs you*.
 
 For M and L, run **`/plan-review` in spec mode** with the **Skill** tool:
 
@@ -170,9 +187,17 @@ verdict as the `spec` stage comment naming the spec it judged. It returns the ve
 `questions`), the number of rounds, and the URLs of the final spec and of the stage. **Take the
 final spec from its report** — after a revision, that is the newest comment, not the one §3 posted.
 
-**If `/plan-review` is not installed, or predates spec mode** (its `SKILL.md` has no *Spec mode*
-section), say so and ask the owner whether to build on the unreviewed spec or stop until it is
-installed. Never review the spec yourself in its place: the point is a second reader.
+**Check the loaded skill before following it.** Once the Skill tool has loaded `/plan-review`, look
+in the loaded text for a *Spec mode* section. A copy without one predates it — a cloud ZIP can be
+stale — and would treat the arguments as an ordinary plans review: abandon it without running it.
+
+**If `/plan-review` is not installed, predates spec mode, or ends without posting a `spec` stage**
+(the reviewer failed to spawn, `docs/item-flow.md` could not be read, or it stopped for any other
+reason), say which, and ask the owner whether to build on the unreviewed spec or to wait until the
+review can run. Never review the spec yourself in its place: the point is a second reader. Until
+the owner answers, build nothing — an unreviewed spec reads *spec in review* on the board, and that
+is true. **If they say build**, that is their approval of the spec as posted: post the owner's
+`approved` stage naming it (§5), quoting their words and that it was not reviewed, and build.
 
 ## 5. Build, or stop for the owner
 
@@ -181,11 +206,15 @@ questions above 0 (or a `questions` verdict), `visible: true`, `tier: high`, or 
 the same four that make saintsim/Sidebar's board read *spec awaiting you*, so the board and the
 session agree on when the owner is needed.
 
+**This stop holds on every surface, and no opening message waives it.** A cloud session skips
+Gate 2, and "don't wait for me to test" or "go all the way through" waives Gate 2 too — neither
+reaches this stop: an approval can only follow a spec the owner could have read, and at the opening
+message there is none.
+
 To stop: the spec and its stage are already posted. Say in **one line** what is needed — "#254's
 spec asks one question and changes what you see: answer it, or say go" — with the spec's URL, and
-**build nothing**: no code, no commits beyond §2's mockup. For **L** the line proposes the split,
-and the spec's *Questions* carries it as question 1 (`default: raise these as separate items with
-/roadmap-new once you agree`); never raise the items yourself.
+**build nothing**: no code, no commits beyond §2's mockup. For **L** the line asks whether to split
+as proposed. Raise no item before the owner agrees.
 
 **Never proceed on the defaults after a wait** (the owner's decision, 2026-12-31). A default says
 what the writer would do; it is not permission to do it. Silence, a timeout, a resumed session or a
@@ -195,15 +224,22 @@ new day changes nothing: the build waits for the owner's own words.
 shape, naming the spec they answered. Neither verdict is ever inferred, and a reviewer never writes
 them:
 
-- **"go", "approved", "build it" or equivalent → `verdict: approved`.** The defaults stand, and the
-  build starts.
-- **Answers to the questions → `verdict: answered`.** Fold the answers into a revised spec
-  (`questions:` drops accordingly), post it as a new comment, and run §4 on it. Then decide again
-  by the four rules above: a visible change, a high tier or an L still stops, because the owner
-  answered questions, not the revised whole. **One exception:** when the same words both answered
-  and said to build ("Q1 is no — then go ahead"), and the reviewer's only changes were the owner's
-  own answers, post `approved`, `by: owner`, naming the revised spec and quoting their words in the
-  paragraph, and build.
+- **"go", "approved", "build it" or equivalent, with nothing to change → `verdict: approved`.** The
+  defaults stand, and the build starts. On an **L**, "go" without a word about the split means build
+  the item whole, as the owner's call; say so in the paragraph.
+- **Anything that changes the spec → `verdict: answered`** — answers to its questions, or a change
+  ("make the chip blue"). Post `answered` naming the spec they answered, fold their words into a revised spec (`questions:` re-counted), post it as a new
+  comment, and run §4 on it. Then decide again by the four rules above: a visible change, a high
+  tier or an L still stops, because the owner answered a spec, not the revised whole.
+  **One exception:** when the same words both changed the spec and said to build ("Q1 is no — then
+  go ahead"), and the re-review raised nothing beyond folding in their words, post `approved`,
+  `by: owner`, naming the revised spec and quoting their words in the paragraph, and build. The
+  sequence is then: `answered` on the old spec → the revised spec → the reviewer's stage →
+  `approved` on the revised spec.
+- **Agreement to an L's split → `verdict: answered`** on the L spec; then raise each part with
+  `/roadmap-new`, naming #<N> in each, and build none of them. Leave #<N> open and say in one line that it is now covered
+  by the new items, for the owner to close or keep with `/roadmap-edit`. A revised spec is not
+  needed: the item will not be built as it stands.
 
 ````markdown
 <!-- sidebar:stage -->
@@ -226,18 +262,40 @@ Post it the same way as the spec (§3), with the same fallback.
 below L does not wait: the owner reads it on the pull request. Return to `issues.md` §5 and build
 exactly what the spec says. If reality contradicts the spec mid-build, stop and say so, as
 `issues.md` §6 says of the item — a build that drifts from its spec makes the spec a false record.
+Post a revised spec as a new comment saying what changed, and take it through §4 and §5 again
+before building on.
 
-**Over the queue limit, spec but do not build** (the owner's decision, 2026-12-31). saintsim/scarps-skills#40
-adds limits at pick-up on how many PRs may wait on the owner. Where a pick-up check from it is in
+**Over the queue limit, spec but do not build** (the owner's decision, 2026-12-31).
+saintsim/scarps-skills#40 adds limits at pick-up on how many PRs may wait on the owner. Where a pick-up check from it is in
 the skill and reports the owner over the limit, §1–§4 still run — a reviewed spec costs the owner
 nothing — and the session then stops as above, saying the queue is full and naming the PRs to merge
 first, whatever the four rules say. Until #40 lands there is no limit to be over.
 
-## 6. Is it earning its keep?
+## 6. Is it earning its keep? — not a step for a session picking up an item
 
-This step costs a review per item, so it has to pay for itself in fewer rounds after hand-off.
-For the fortnight before it landed (the merge date of the pull request that added this file) and
-the fortnight after, count per merged pull request the **follow-up rounds**: each batch of changes
-the owner asked for after the first hand-off, at Gate 2 or on the pull request. Group the after
+This step costs a review per item, so it has to pay for itself in fewer rounds after hand-off. The
+owner, or a session they ask to, counts it once the fortnight after has passed: for the fortnight
+before this file landed (the merge date of the pull request that added it) and the fortnight after,
+per merged pull request that carries `Refs #N`, the **follow-up rounds** — each hand-back repeated
+at Gate 2 after the owner reported a problem (the final report and the issue's comments say so), plus
+each push to the pull request after its Delivered comment that the owner asked for. Group the after
 fortnight by the spec's `size`. **Where a size's number does not move, drop the spec for that
 size** — an owner's call, made as an edit to this file, never by a session on its own reading.
+
+## 7. Resuming — where the spec got to
+
+A resume (`issues.md`, *Resuming*) reads the newest spec comment and every `spec` stage naming it,
+and the branch. **Gate 1 runs on a resume only when the item's branch carries no commit beyond a
+mockup** — an item already being built when this step arrived, or built before its spec, is not
+sent back to write one. Otherwise, by what it finds:
+
+| Found | Do |
+| --- | --- |
+| no spec, no code | run this file from §1 |
+| a spec and no stage, size M or L | run §4 on it — the review never finished |
+| a spec and no stage, size S | build (§5) |
+| `clean`, nothing in §5's four held | build |
+| `clean` with one of the four held, or `questions` | still waiting: stop as §5 says, unless the owner's words since approve or answer it |
+| `approved` | build |
+| `answered` and no newer spec | fold their answers into a revised spec (§5) |
+| a build stage or Delivered comment newer than the spec | the spec is retired: rejoin the build where `issues.md` *Resuming* says |
