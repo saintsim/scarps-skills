@@ -97,7 +97,10 @@ no comment.
 
 **No batch-closing.** A blanket instruction — "close every fixed one", "keep the rest" — is expanded
 to the issue numbers it covers, echoed, and applied one item at a time only once the owner confirms
-that list. Declined → nothing is applied, and the items go back to one at a time.
+that list. Declined → nothing is applied, and the items go back to one at a time. An answer
+covering only the items just asked about ("later for both") names them and needs no confirmation;
+anything that selects by category or remainder does. A session relaying for the owner may carry
+several items in one question, each with its verdict and evidence.
 
 ## 5. Apply, read back, record
 
