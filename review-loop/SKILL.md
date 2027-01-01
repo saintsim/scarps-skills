@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Loop an independent Fable sub-agent code review and fix cycle until Fable judges the changes clean and good to ship. Fable reviews only; you fix every finding; the same sub-agent re-reviews; repeat until clean. Each round first merges in the latest default branch if the branch is behind. Then the reviewed code goes on a draft PR without asking — pushed to the PR it was reviewed on, or shipped with /ship when there was none — and, only on a cloud session in a repo whose `.roadmap` opts in with a `verify` line set to `ready-for-review`, the PR is marked ready so its check runs, and a red check gets one bounded fix. Where the PR's item is a roadmap issue, posts a `reviewed` stage comment on it at the pushed head. Never merges. Findings too big to fix now are recorded — as a `deferred`-labelled issue where the project's roadmap is issues, else in its deferred-review log — never silently ignored.
+description: Loop an independent Fable sub-agent code review and fix cycle until Fable judges the changes clean and good to ship. Fable reviews only; you fix every finding; the same sub-agent re-reviews; repeat until clean. Each round first merges in the latest default branch if the branch is behind. Then the reviewed code goes on a draft PR without asking — pushed to the PR it was reviewed on, or shipped with /ship-now when there was none — and, only on a cloud session in a repo whose `.roadmap` opts in with a `verify` line set to `ready-for-review`, the PR is marked ready so its check runs, and a red check gets one bounded fix. Posts a `reviewed` stage comment on the PR's roadmap issue. Never merges. Findings too big to fix now are recorded — as a `deferred`-labelled issue where the project's roadmap is issues, else in its deferred-review log — never silently ignored.
 user-invocable: true
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash, Agent, SendMessage, Skill, mcp__github__add_issue_comment, mcp__github__issue_read, mcp__github__list_pull_requests, mcp__github__update_pull_request, mcp__github__pull_request_read, mcp__github__actions_list, mcp__github__get_job_logs, mcp__claude-code-remote__subscribe_pr_activity, mcp__claude-code-remote__unsubscribe_pr_activity, mcp__claude-code-remote__send_later, mcp__claude-code-remote__delete_trigger
 ---
@@ -36,7 +36,7 @@ is the common case — review the **PR's own diff**, `git diff origin/<default-b
 say which PR you are reviewing. Three rules follow from the code being pushed:
 
 - **Every fix has to reach the PR, at the end of every round** — not once the loop goes clean.
-  Commit on the same branch and push; a plain `git push` updates the PR. **Never run `/ship` to do
+  Commit on the same branch and push; a plain `git push` updates the PR. **Never run `/ship-now` to do
   it** — a PR already exists and a second run would try to open another. A fix that only ever
   existed in a working tree is a fix nobody reviewed and nobody merged, and a session that dies
   mid-loop takes every unpushed round with it.
@@ -83,7 +83,7 @@ Never guess `main`.
   Never commit the user's work just to make the update go through.
 - **On the default branch with local commits that have diverged from `origin`** — never merge
   into or rebase the default branch itself: that writes history onto the user's `main`. Say it
-  is behind and review as-is; `/ship` cuts a feature branch at the end (*When the loop ends*),
+  is behind and review as-is; `/ship-now` cuts a feature branch at the end (*When the loop ends*),
   and the next check, on that branch, merges `origin/$base` in under the first rule.
 - **A conflict** — resolve it when it is mechanical (both sides added neighbouring lines, a moved
   import); regenerate lockfiles and generated files with the repo's own tooling, never by hand.
@@ -108,9 +108,8 @@ Spawn **one** Fable sub-agent with the **Agent** tool (`model: "fable"`,
 *same* agent via `SendMessage`, so it remembers its earlier findings and can tell you honestly
 whether anything changed.
 
-**Reasoning effort:** when the Fable model is **5.1 or newer**, run the reviewer at **medium**
-effort, not high — medium is enough for this loop and high burns far more tokens for no gain in
-review quality. On older Fable, keep the default effort.
+**Reasoning effort:** run the reviewer at **medium** effort (the Agent tool's `effort`), not high —
+medium is enough for this loop and high burns far more tokens for no gain in review quality.
 
 Write the reviewer a thorough, self-contained prompt — the more concrete (exact files, invariants to
 protect, specific suspicion targets), the fewer rounds the loop takes. Instruct it to:
@@ -207,6 +206,16 @@ Fix-introduced collateral is the number-one cause of extra rounds, so before sen
    rebase or force-push**, since the reviewer and the PR both read the history you are rewriting.
    Note the pushed head, and tell the reviewer in the next step that its re-review is against a
    pushed commit rather than a working tree.
+5. **Update the PR's `## Spec` checklist**, if it has one: each criterion the pushed head now
+   proves gets its evidence in place of `no evidence yet`, and a tick; evidence the round renamed
+   or removed is corrected, or the line goes back to unticked `no evidence yet`. Change nothing
+   else — the owner may have edited the body. REST on every surface (`pull_request_read` `get` and
+   `update_pull_request` without `gh`):
+   ```sh
+   gh api repos/<owner>/<repo>/pulls/<n> --jq .body > <scratch>/body.md
+   gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -F body=@<scratch>/body.md
+   ```
+   If the read or the write fails, print the changed lines in the round's report.
 
 ### Each round — same Fable sub-agent re-reviews
 
@@ -266,159 +275,46 @@ its nits are fixed:
    ```
    **Uncommitted edits** to reviewed files → commit them first, in the round-commit shape (step 4
    of the self-review), staged by path. **Unpushed commits** → a plain `git push`. Say which you
-   did. Never `/ship` here — it would try to open a second PR.
+   did. Never `/ship-now` here — it would try to open a second PR.
 2. **It is not on a PR yet** — `/review-loop` run by hand over a working tree or local commits —
-   **snapshot the reviewed state first**, so you can tell afterwards what `/ship` itself changed:
+   **snapshot the reviewed state first**, so you can tell afterwards what `/ship-now` itself changed:
    ```sh
    git rev-parse HEAD > <scratch>/pre-ship.head
    git diff HEAD > <scratch>/pre-ship.patch   # the reviewed change to tracked files
    git ls-files --others --exclude-standard > <scratch>/pre-ship.untracked   # and its new files
    ```
-   Then invoke **`/ship`** with the **Skill** tool. It branches if needed, commits, pushes and
+   Then invoke **`/ship-now`** with the **Skill** tool. It branches if needed, commits, pushes and
    opens the **draft** PR, and it sees this loop's verdict and does not start another review.
    Afterwards compare `git diff "$(cat <scratch>/pre-ship.head)" HEAD` with the snapshot — a
    new file listed in `pre-ship.untracked` is reviewed code, not an addition — and **any hunk not
-   in the snapshot** is a lint or docs edit `/ship` made, which the reviewer has not
+   in the snapshot** is a lint or docs edit `/ship-now` made, which the reviewer has not
    read. Send exactly those hunks to the same reviewer as one more round, and commit and push its
    fixes like any round's, before you report — never a clean verdict over unreviewed changes. No
    difference → say so; that is a measurement, not an assumption.
 3. **Nothing was changed and nothing is unshipped** — a review of code already on the default
    branch that found nothing, say — there is nothing to ship; say so.
 
-**If `/ship` cannot run** — it is not installed here, the Skill tool is unavailable, or it stopped on
+**If `/ship-now` cannot run** — it is not installed here, the Skill tool is unavailable, or it stopped on
 one of its own hard rules (detached HEAD, a remote that is not GitHub, unrelated dirty changes, no
 GitHub access) — relay its reason in its own words, name the branch and every unpushed commit, and
-say what the user has to clear before running `/ship` over that branch. That is the report, not a
+say what the user has to clear before running `/ship-now` over that branch. That is the report, not a
 question — never ask whether to ship.
 
 **The safety cap is not a verdict**, so a loop that hit it does not ship anything new: push the
 rounds already committed, if the change is on a PR, and report the state. Nor does it mark
 anything ready (*Ready for review*).
 
-Then, once the reviewed code is on the PR, **post the stage comment** (next section) and **check
-for the opt-in below**. In a repo that has not opted in, the loop is over and the PR stays a draft.
-
-## The stage comment — once per verdict on a pushed head
-
-Where the PR belongs to an item on a **repo whose roadmap is its own issues**, the loop's outcome
-goes on the item as a `<!-- sidebar:stage -->` comment, so a board such as Sidebar or SidePocket
-can tell *reviewed clean, awaiting your verification* from *still being built*. This holds whether
-`/roadmap-item` called you or the owner ran you by hand — the board cannot tell the difference,
-and should not have to.
-
-**First, the reviewed code must be a commit on an open PR.** All three of these, or post nothing:
-
-- an **open PR** has this branch as its head (`pull_request_read` / `list_pull_requests` with
-  `head`, or REST: `gh api 'repos/<owner>/<repo>/pulls?state=open&head=<owner>:<branch>'` —
-  `gh pr list` goes through GraphQL, refused like `gh issue view` in step 4 below);
-- `git status --porcelain` is **empty** — reviewed edits left uncommitted mean what was reviewed
-  is *HEAD plus edits*, which no SHA names;
-- `git rev-parse HEAD` equals `git rev-parse @{u}` — and an `@{u}` that errors (no upstream)
-  counts as unpushed.
-
-Any of them failing → say which in the final report, post nothing, and print the comment you would
-have posted so the owner can post it once the code is on the PR.
-
-**Then resolve the item, in this order, and post nothing where it does not resolve:**
-
-1. **The PR body's `Refs`.** `Refs <owner>/<repo>#N` names that repo's issue, whatever this repo's
-   `.roadmap` says — an item can live in another repo. A bare `Refs #N` names this repo's issue,
-   and only where this repo's `.roadmap` says `kind: github-issues`. Two or more different items
-   named → say so and post nothing; never pick one.
-2. **No `Refs` in the body → the branch**, and only where `.roadmap` says `kind: github-issues`:
-   `41-issues-roadmap` → #41; `rm-NN-*` → the issue whose title starts `RM-NN —`.
-3. **The branch's number and a bare `Refs #N` disagree** (a `41-…` branch whose PR says
-   `Refs #58`) → the branch and the work have come apart; say so and post nothing.
-4. **The issue carries the `roadmap` label.** Read it with `issue_read` (`get_labels`), else
-   `gh api repos/<owner>/<repo>/issues/<N> --jq '.labels[].name'` — the REST form, since
-   `gh issue view` goes through GraphQL and is refused on some cloud sessions (403, measured
-   2026-11-21). An unlabelled issue is not an item → post nothing. Labels that cannot be read →
-   post nothing and print the comment for the owner.
-
-No `.roadmap` with `kind: github-issues` and no long-form `Refs` → there is no issue roadmap; say so
-in the final report and post nothing.
-
-Then post one comment. Keep the marker, the yaml fence and the key names **verbatim** — the shape
-is saintsim/Sidebar's `docs/item-flow.md`, parsed by its `sidebar/issues.py`, and copied by the
-phone; a key spelt differently here is a stage that silently never shows:
-
-````markdown
-<!-- sidebar:stage -->
-**Reviewed** · round 3 · clean
-
-```yaml
-stage: reviewed
-verdict: clean
-round: 3
-sha: 4f2a9c1
-branch: 41-issues-roadmap
-session: https://claude.ai/code/session_017wSwKg7FYMenuCMUTo5Grw
-```
-
-Fable returned CLEAN after three rounds; one finding deferred as #57.
-````
-
-- **`verdict`** — `clean` for `CLEAN` or `CLEAN_AFTER_NITS` (the parser drops
-  `CLEAN_AFTER_NITS` itself); `findings` when the loop stopped at the safety cap or on oscillation
-  with findings still open, once the committed rounds are pushed. This skill never writes
-  `failed`: a round whose checks fail is never committed, so no pushed head carries it — the gate
-  above posts nothing and the report says why.
-- **`round`** — the number of review rounds run, the nit-fixing finish not counted as one.
-- **`sha`** — `git rev-parse --short HEAD`, the pushed head the verdict describes. Required: it is
-  what lets the next push retire the stage as *changed since review*.
-- **`branch`** — the PR's head branch. **`session`** — the `session:` of a start comment this
-  session posted on the item, if there is one; else the claude.ai session URL your system prompt
-  names; else leave the key out. Not `CLAUDE_CODE_SESSION_ID`: it is set on cloud sessions too and
-  identifies nothing on its own. The key is optional, and a wrong value is worse than none.
-- **The paragraph** is prose and is not parsed: the verdict in words and anything deferred.
-- **Once per verdict on a pushed head, never per round, and never edited.** The comment is
-  append-only and the latest wins. **A red check's fix (*A red check*) is a second verdict**: once
-  the reviewer has ruled on it and it is pushed, post another `reviewed` stage at the new head, its `round` counting the fix's round (N+1) —
-  `clean` when it passed, `findings` when the reviewer returned `NEEDS_WORK` and the unreviewed fix
-  stays pushed — so the board does not read *changed since review* over code that was re-reviewed.
-
-**A clean review is not a verification, and neither is a green check** — the check is the repo's,
-the verification the owner's. They open *awaiting your verification* on the board, and only the
-owner closes it: say in the final report that the item is waiting for the owner to test the PR's
-head. **If the owner then says, in their own words, that they tested this head and it is good**,
-post the owner's stage on the same item — and only then; never on your own reading of a review,
-a check or a silence:
-
-````markdown
-<!-- sidebar:stage -->
-**Verified** · by the owner · clean
-
-```yaml
-stage: verified
-verdict: clean
-by: owner
-sha: 4f2a9c1
-branch: 41-issues-roadmap
-```
-
-The owner tested the PR's head and said it is good.
-````
-
-`sha` is the head they tested — ask if it has moved since your `reviewed` stage. A reported problem
-is the same shape with `verdict: failed` and **Verified** · by the owner · failed.
-
-**Access**, for every comment here: the `mcp__github__*` tools if you have them
-(`add_issue_comment`), else `gh api repos/<owner>/<repo>/issues/<N>/comments -F body=@<file>` (REST,
-for the reason in step 4). If neither works, **print the exact comment and ask the user to post
-it** — never skip it silently.
+Then, once the reviewed code is on the PR, **post the stage comment** (`stage.md`, beside this
+file) and **check for the opt-in below**. In a repo that has not
+opted in, the loop is over and the PR stays a draft.
 
 ## Ready for review — only where the repo opts in to a check
 
-Some repos run a workflow — on a self-hosted runner, since there is no paid GitHub CI — that builds
-and tests a PR **when it is marked ready for review**, and never on opening or on a push, so it
-fires once, when the work is done. saintsim/jlpt-jiten-swift was the first (its #206). A session
-that leaves its PR a draft never triggers that check and never sees it go red, which defeats the
-point: verifying a cloud session's work without the owner having to be there.
+Some repos run a workflow on a self-hosted runner that builds and tests a PR **when it is marked
+ready for review**, never on opening or on a push. A PR left a draft never triggers it.
 
-**A cloud session only. On a Mac, leave the PR a draft and skip this section.** The runner stands in
-for the machine a cloud session lacks; a session on the owner's own Mac verifies there, with
-`/swift-verify` or the repo's own build and tests, as it always has (the owner's decision,
-2026-11-14, while saintsim/scarps-skills#29 was built). **Go on only when the surface measurement in
+**A cloud session only. On a Mac, leave the PR a draft and skip this section** — a Mac verifies
+locally. **Go on only when the surface measurement in
 `roadmap-item/issues.md` §2 answers `surface: web`.** Anything else skips this section without a
 question, and report item 9 says why: `surface: local` is a Mac, and §2's *stop and ask* — an
 environment nothing has measured, such as CI or a devcontainer — is not a cloud session either. That
@@ -432,11 +328,8 @@ puts it back to draft instead, so *ready* never looks checked when it is not.
 
 ### The opt-in — a `.roadmap` line, confirmed against a workflow
 
-**The opt-in is a `verify: ready-for-review` line in the repo's `.roadmap`.** A line, not detection
-of the workflow, because whether a session marks its own PRs ready is the owner's decision about
-the repo, like intent; a workflow that happens to listen for `ready_for_review` (a labeller, a
-notifier) is not that decision, and the line is what lets the owner roll it out one repo at a
-time. It works in either kind of `.roadmap`. Run the script in this skill's own directory with
+**The opt-in is a `verify: ready-for-review` line in the repo's `.roadmap`**, in either kind of
+`.roadmap` — never detection of a workflow alone. Run the script in this skill's own directory with
 `bash` — not `sh`, and not relying on its exec bit surviving an unzip — from anywhere in the
 checkout:
 
@@ -448,7 +341,7 @@ It reads both answers from the **freshly fetched default branch**, never the wor
 session's own branch cannot opt itself in, and it reads the value as YAML would (quotes, a trailing
 comment, CRLF). Its first line decides:
 
-- **`NOT_OPTED_IN`** → leave the PR a draft and stop here, exactly as before.
+- **`NOT_OPTED_IN`** → leave the PR a draft and stop here.
 - **`UNRECOGNISED <value>`** → a `verify:` value this skill does not know, or the key spelt another
   way (`Verify:`): leave the PR a draft and say so in the report, naming what it found, so a typo
   does not read as a silent opt-out.
@@ -469,9 +362,8 @@ Mark the PR ready **only when all of these hold**: the verdict was `CLEAN` or `C
 (never the safety cap), its nits are fixed, the change is on a PR, and nothing is uncommitted or
 unpushed (*When the loop ends*, rule 1).
 
-**The routes, tried in order until one succeeds.** `gh pr …` goes through GraphQL, which was
-refused from a cloud session with HTTP 403 (measured 2026-11-14 — the refusal itself names the
-`ccr/ready_for_review` and `ccr/convert_to_draft` routes), while `gh api` on REST paths answered:
+**The routes, tried in order until one succeeds.** `gh pr …` goes through GraphQL, which a cloud
+session refuses with HTTP 403, while `gh api` on REST paths answers:
 
 - **To ready:** `update_pull_request` with `draft: false`, where the GitHub MCP tools are loaded;
   else `gh api -X POST repos/<owner>/<repo>/pulls/<n>/ccr/ready_for_review`; else `gh pr ready <n>`.
@@ -481,8 +373,7 @@ refused from a cloud session with HTTP 403 (measured 2026-11-14 — the refusal 
 - **To read it:** `gh api repos/<owner>/<repo>/pulls/<n> --jq .draft` (REST — `gh pr view` was
   refused like `gh pr ready`), or `pull_request_read` with `get`.
 
-Only the refusal and the REST read were measured on 2026-11-14; the MCP call and the `ccr` routes
-actually changing a PR's state were **not**, so the read after every change is what proves it.
+The read after every change is what proves it took.
 **A change back to draft that fails** leaves a ready PR this section meant to withdraw: say so
 plainly in the report, with the PR's URL and why it should be a draft, and ask the owner to convert
 it — never report it as a draft when the read says otherwise.
@@ -503,12 +394,11 @@ The steps:
 ### Waiting for the check — within a bound
 
 This is the one place these skills watch a check, and only because the owner built one to be read.
-`/ship` still watches nothing: the check runs on *ready for review*, never on the opening or the
-push `/ship` makes.
+`/ship-now` still watches nothing: the check runs on *ready for review*, never on the opening or the
+push `/ship-now` makes.
 
 **With `gh`**, start the watcher in this skill's directory, with `bash`, **as a background command
-whose timeout is above the bound** — 70 minutes (`4200000` ms) where the harness takes one, since
-its default for a background command was 30 minutes when read on 2026-11-14:
+whose timeout is above the bound** — 70 minutes (`4200000` ms) where the harness takes one:
 
 ```sh
 bash <this skill's directory>/watch-check.sh <owner>/<repo> <head-sha> <time-noted-in-step-3>
@@ -571,7 +461,7 @@ or `gh api repos/<owner>/<repo>/actions/runs/<run-id>/jobs` for the failed step 
     the time and head and a fresh 60-minute bound.
   - **`NEEDS_WORK`** → the attempt is spent.
 
-  Either way, post the second `reviewed` stage at the fix's head (*The stage comment*).
+  Either way, post the second `reviewed` stage at the fix's head (`stage.md`).
 - **The attempt is spent** — the reviewer would not pass the fix, or the re-run comes back
   `FAILURE`, `NO_RUN` or `ERROR` → **put the PR back to draft** and report: every run's URL, the
   failure in the log's own words, what the fix tried, and, if the reviewer did not pass it, that the
@@ -620,7 +510,7 @@ location the project's own conventions name, never a path this skill picks:
 3. **Neither** → `docs/deferred-review-items.md` at the repo root (create it and `docs/` if missing).
 
 **That log is often not in the repo you are reviewing.** When it isn't, the append is a separate
-change in that repo, and `/ship` will **not** carry it with the code branch: commit and push it there
+change in that repo, and `/ship-now` will **not** carry it with the code branch: commit and push it there
 on its own branch, from a worktree cut off a fresh fetch of that repo's default branch — never by
 `switch`ing a shared checkout, which would move another session's HEAD mid-edit. **One exception:** if
 this session is already going to open a PR against that repo, don't open a second; report the entries
@@ -653,7 +543,8 @@ When the loop converges (or hits the safety cap), report:
 6. **UI polish** — any polish Fable suggested and whether you applied it.
 7. **Build/tests** — final status, and anything that could not be executed in this environment.
 8. **Pushed** — the commit per round, the final head, and the **PR URL**, saying whether the
-   PR already existed or `/ship` opened it at the end (*When the loop ends*).
+   PR already existed or `/ship-now` opened it at the end (*When the loop ends*).
+   **Every spec criterion still `no evidence yet`** at the end of the loop, by number and text.
 9. **Ready for review** — skipped, saying why: a Mac, an environment §2 could not place, or the
    surface could not be measured; else the opt-in script's answer, and then one of: left a draft
    (not opted in, an unrecognised `verify:` value, no default branch, or no `ready_for_review`
@@ -661,9 +552,7 @@ When the loop converges (or hits the safety cap), report:
    re-run; red and back to draft (not the code, or the one attempt spent); no run started, back to
    draft; still running past the bound, left ready; or triggered but unreadable — and the PR's final
    state; or could not be marked ready, and the owner was asked to tap it.
-10. **Stage** — each `reviewed` stage comment's URL and verdict, or why none was posted (not on an
-    open PR, uncommitted or unpushed, no issue roadmap, no item or several resolved, a branch and
-    `Refs` that disagree, an unlabelled issue, or labels that could not be read).
+10. **Stage** — each stage comment's URL, or why none was posted.
 
 Do not claim "clean" unless Fable actually said so — report faithfully, including any deferrals or a
 hit safety cap.

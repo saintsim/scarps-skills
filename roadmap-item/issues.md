@@ -14,19 +14,23 @@ re-explain each time.
   because being told *work on #41* is the owner saying the item is current — not something read off
   a branch, a build or a merge. **It never writes `next`, `later` or `idea`, and never closes an
   issue.**
-- **GitHub access:** the `mcp__github__*` tools if available (the web), else `gh` on a Mac
-  (`gh issue view/list/comment/edit`, `gh api` for the rest). If neither works, **print the exact
+- **GitHub access:** the `mcp__github__*` tools where they are loaded, else `gh`
+  (`gh issue view/list/comment/edit`, `gh api` for the rest). On a cloud session `gh issue …` and
+  `gh pr …` go through GraphQL and are refused with HTTP 403, while `gh api` on REST paths works: there, run each as its
+  REST call on `repos/<owner>/<repo>/issues/<N>` (and its `/comments` and `/labels`) or `…/pulls`.
+  If none of these works, **print the exact
   comment text and ask the user to post it** — never skip a comment silently.
 
 ## Touch points
 
-Two **planned** stops: **Gate 1** before building, only if the item is too thin to build from; and
-**Gate 2** after building, so the user can test. Neither comes before §2: the pick-up is marked on
+Two **planned** stops: **Gate 1**, the spec (§4), before building; and **Gate 2** after building,
+so the user can test. Neither comes before §2: the pick-up is marked on
 the issue first, so even a run that stops at Gate 1 is already visible on the board. Beyond those
 two, stop only where a step says stop — otherwise run unattended: don't ask permission to read,
 comment, branch, implement, or fix your own build breaks. If the opening message waives the second
 gate — "don't wait for me to test", "go all the way through", or equivalent — **skip Gate 2**: say
-so at the start and run §8 straight into §9.
+so at the start and run §8 straight into §9. **Neither a waiver nor a cloud session skips Gate 1's
+stop** (`spec.md` §5).
 
 **On a cloud session Gate 2 is skipped without being asked.** §2 has already measured the surface
 for the start comment; when it came out **`surface: web`**, the owner is on claude.ai or the phone,
@@ -58,7 +62,7 @@ stop; do not fall back to guessing a markdown file.
   several → ask.
 
 **An issue without the `roadmap` label is not a roadmap item.** Most repos' trackers hold ordinary
-bugs and feature requests that predate the roadmap — PackRight had 66 — and the board reads only
+bugs and feature requests that predate the roadmap, and the board reads only
 labelled issues. If the id you are given resolves to an unlabelled issue, say so and stop rather
 than picking it up: either it is not roadmap work, or it needs promoting first (`/roadmap-edit`,
 which adds the label).
@@ -81,7 +85,7 @@ is silent: nothing downstream catches it.
 before branching, before a line of code.** These are the same three marks `/roadmap-checkin` writes
 on its own, and they are what tell a board the item is in hand. A pick-up that stalls at Gate 1,
 runs long, or is abandoned half-read still has to be visible, so nothing else comes first: not the
-dependencies' bodies, not the spec, not Gate 1's questions. The only thing ahead of them is §1's
+dependencies' bodies, not the build spec, not Gate 1's spec. The only thing ahead of them is §1's
 blocked check, which decides whether there is a pick-up at all.
 
 The durable "started" mark, readable from any machine and from the web, and always ahead of the
@@ -113,11 +117,9 @@ Take the **first** of these that matches. The order is load-bearing:
    `CLAUDE_CODE_SESSION_ID`, or — when that is empty — the newest `*.jsonl` under
    `~/.claude/projects/` modified in the last minute, saying in the paragraph that it was inferred.
 2. **`CLAUDE_CODE_REMOTE` is `true`, or `CLAUDE_CODE_ENTRYPOINT` *starts with* `remote` →
-   `surface: web`, `host: claude.ai`.** *Starts with*, not equals: the entrypoint names the client,
-   and measured 2026-09-16 from the iPhone app it is `remote_mobile`. `remote_desktop` and
-   `remote_trigger` are others. The session id is `CLAUDE_CODE_REMOTE_SESSION_ID=cse_<id>` and the
-   URL is `https://claude.ai/code/session_<id>` with the same `<id>` — verified against a live
-   session. **Prefer the URL the harness supplied** in your system prompt (an attribution line
+   `surface: web`, `host: claude.ai`.** *Starts with*, not equals: `remote_mobile`, `remote_desktop` and
+   `remote_trigger` all count. The session id is `CLAUDE_CODE_REMOTE_SESSION_ID=cse_<id>` and the
+   URL is `https://claude.ai/code/session_<id>` with the same `<id>`. **Prefer the URL the harness supplied** in your system prompt (an attribution line
    naming `https://claude.ai/code/session_…`); only if absent, derive it by replacing `cse_` with
    `session_`, and say in the paragraph that the link was derived.
 3. **Neither → stop and ask**, naming what a good answer is: which machine this is, spelled as its
@@ -127,7 +129,7 @@ Take the **first** of these that matches. The order is load-bearing:
    Put the answer in the paragraph so the next session does not have to ask again.
 
 **`CLAUDE_CODE_SESSION_ID` identifies nothing on its own.** It is populated on cloud sessions as
-well as local ones (measured 2026-09-16), so a model reading it as the local branch's signature
+well as local ones, so a model reading it as the local branch's signature
 writes `surface: local` with `host: vm` and a link to a machine that does not exist.
 
 **If the uuid cannot be found on a Mac, do not post the comment at all.** The phone drops a start
@@ -173,9 +175,9 @@ and the keys **verbatim** — Sidebar parses them. `branch:` is omitted before t
 (`IssueParsing.swift` guards `surface` and a non-empty `session` strictly), so it would be no mark
 wearing the appearance of one. If the id cannot be established — the Mac uuid is not discoverable,
 or a cloud session carries no `CLAUDE_CODE_REMOTE_SESSION_ID` and the harness supplied no URL —
-post nothing, add the two labels, and say so. That applies to every **start** comment written from
-this file, including a teleport's second one and any printed for the user to post by hand. A stage
-comment (§8) is not a start: its `session` is optional, so it is posted without one.
+post nothing, add the two labels, and say so. That applies to every start comment from this file,
+including a teleport's and any printed for the user; a spec (§4) or stage is still posted, leaving `session`
+out.
 
 **The heading names the machine, not the author.** `claude.ai` for a web session, the hostname for
 a local one — the same words the board uses, so the comment reads the same on a phone and on the
@@ -248,8 +250,7 @@ gh issue edit <N> --add-label in-progress,intent:now            # carried no int
 **Never name a label the issue does not carry.** `gh` resolves label names against the repo's own
 list, so naming one the repo never created is expected to fail the whole command — and then **both
 marks are lost together**: the comment posted, the labels not, which is the original complaint with
-extra steps. (Expected, not measured — treat it as the reason for the shape rather than as an
-observation.) Composing from what you read is correct either way. On the web it is safe by
+extra steps. Composing from what you read is correct either way. On the web it is safe by
 construction: `issue_write` takes the whole label list, so build it from the labels read and send
 that.
 
@@ -266,11 +267,6 @@ one and ask the user to add it** rather than dropping it and leaving a start com
 corroborates. An item already carrying `intent:now` needs no change to it; say so rather than
 claiming an edit.
 
-**Why `now`, when intent is hand-owned:** the hand is the one that just typed *work on #41*. The
-rule being kept is that intent is never read off the code — not from a green build, a merged PR, a
-passing review, or a branch that exists — and it is what leaves the rest to the owner. `next`
-especially: it sequences what has **not** started, so it is never this skill's to write.
-
 Capture the comment URL for the report.
 
 ## 3. Read before you build
@@ -285,15 +281,13 @@ Capture the comment URL for the report.
    (`$OPEN_ROAD_DIR`, else `../Open-Road`), read with `git show origin/<default-branch>:…`, never
    from its working tree. Keep `§` citations exact.
 
-## 4. Gate 1 — ask if the item is too thin
+## 4. Gate 1 — the spec, before any code
 
-The issue is the requirement. If it does not determine what to build, **ask before writing code**:
-behaviour at the edges, on failure, or as the user sees it is unstated; two readings diverge
-materially; a decision is deferred with no default and no decider; *Done when* isn't checkable; or
-it conflicts with the spec, a dependency, or the existing code. Do **not** ask about routine
-judgement — naming, file layout, which helper to reuse, test structure; make those calls and note
-them. When you do ask, put **every** question in one **AskUserQuestion** call with concrete options,
-then continue without further checkpoints.
+**Read `spec.md` in this skill's directory and follow it.** Every item gets a reviewed spec on the
+issue before any code; it builds at once or stops for the owner, and then builds nothing until the
+owner's own words. What would have been a question here — edges, failure, diverging readings, an
+uncheckable *Done when*, a conflict with the build spec, a dependency or the code — goes under the
+spec's *Questions*, each with a default.
 
 ## 5. Branch off the fresh default branch — never commit to it directly
 
@@ -303,16 +297,17 @@ git remote show origin | sed -n 's/.*HEAD branch: //p'           # <default-bran
 git switch -c <N>-<slug> origin/<default-branch>                  # e.g. 41-issues-roadmap
 ```
 
-If the working tree has unrelated changes, stop and report rather than sweeping them in. Cut from
-the **freshly fetched** default branch. **Name it `<issue-number>-<slug>`**, slug from the title with
+If the working tree has unrelated changes, stop and report rather than sweeping them in. A visible
+change's branch already exists (`spec.md` §2): stay on it. Otherwise cut from the **freshly
+fetched** default branch. **Name it `<issue-number>-<slug>`**, slug from the title with
 the alias stripped — what GitHub's own *Create a branch* button produces. An item picked up earlier
 on an `rm-NN-*` branch **keeps that branch**; never make a second one — see *Resuming*.
 
 ## 6. Implement
 
-Build what the item specifies, following the code repo's `CLAUDE.md`. **Hold the item's scope** —
-work it didn't foresee goes in your report, naming the issue it belongs to or that it needs one
-(`/roadmap-new`). Where the item records a decision and its reasoning, implement that decision;
+Build what the item specifies, as the reviewed spec reads it (§4), following the code repo's
+`CLAUDE.md`. **Hold the item's scope** — work it didn't foresee goes in your report, naming the
+issue it belongs to or that it needs one (`/roadmap-new`). Where the item records a decision and its reasoning, implement that decision;
 re-deriving it is how it gets quietly reversed. **British English** in prose, comments and commit
 text. If reality contradicts the item mid-build, **stop and say so** — don't reshape the requirement
 to fit what you built; that lands a false Delivered comment.
@@ -343,81 +338,15 @@ instead.
 Commit on the branch, then **stop** and report: the **item** (number, alias, title, what it asked
 for) and **branch**; **what changed**, by file or area; **verification** — every command and its
 actual result, and anything you couldn't run; **how to try it**; **decisions and open points**; and
-**what happens next** — on their go-ahead `/ship` opens the draft PR, `/review-loop` then reviews
+**what happens next** — on their go-ahead `/ship-now` opens the draft PR, `/review-loop` then reviews
 what is on it, and the Delivered comment lands last; and — on a Mac — that "don't wait for me to
 test" runs straight through next time.
 
-Do **not** run `/ship` or `/review-loop` yet — the evidence must describe the code that ships. If
+Do **not** run `/ship-now` or `/review-loop` yet — the evidence must describe the code that ships. If
 the user reports a problem, fix it on the same branch, re-verify, and hand back again — the gate
 repeats; the skill does not restart.
 
-**Post a `testing` stage comment as you stop**, after the commit, so the board reads *awaiting your
-verification — before PR* instead of drawing the item as though it were still being built. The
-shape is saintsim/Sidebar's `docs/item-flow.md`, which is the authority (its parser is
-`sidebar/issues.py`); keep the marker, the yaml fence and the keys **verbatim**:
-
-````markdown
-<!-- sidebar:stage -->
-**Testing** · Gate 2 · handed back to the owner
-
-```yaml
-stage: testing
-sha: 4f2a9c1
-branch: 41-issues-roadmap
-session: 9f2c1e04-7a3b-4d51-8c6e-2b0f4a7d9e13
-```
-
-Built and committed; waiting for the owner to try it.
-````
-
-- **`sha` is required** — `git rev-parse --short HEAD`, the commit you are handing back. It is what
-  lets a later push retire the stage (*changed since testing*), so no session ever has to post
-  *back to building*. A `testing` stage carries **no `verdict`**: it is the hand-back, not a
-  judgement.
-- **`branch`** is the branch you just committed on; **`session`** is the same value as this
-  pick-up's start comment (§2). Both are optional to the parser, but a stage you can trace back to
-  its session is worth the line. If §2 could not establish a session, leave `session` out — the
-  stage is still posted.
-- **Every hand-back posts its own** — the second after a reported problem as well as the first. One
-  comment per stage, append-only; **never edit an earlier one**, since the latest wins.
-- **A skipped Gate 2 posts nothing** — a cloud session not asked to stop, or a waiver. Nobody is
-  being handed anything, so there is no `testing` to claim, and no owner verdict either (below).
-- Access and fallback as for the start comment: the `mcp__github__*` tools, else
-  `gh api repos/<owner>/<repo>/issues/<N>/comments -F body=@<file>` — REST, which a token reaches
-  where `gh issue` commands can be refused — else **print the exact comment and ask the user to post
-  it** — never skip it silently.
-
-**The owner's verdict is a stage too, and only the owner's words write it.** When the owner says
-they have tested it and it is good — the go-ahead that ends Gate 2, or the same words later in this
-session or any other session on the item — post `stage: verified`, `verdict: clean`, `by: owner`,
-at **the commit they tested**: the `sha` of the latest `testing` stage, or of the clean review's
-`reviewed` stage when they are verifying the PR after review. When they report a problem instead,
-post the same shape with `verdict: failed` before you start fixing — that is what turns the board
-to *needs work*.
-
-````markdown
-<!-- sidebar:stage -->
-**Verified** · by the owner · clean
-
-```yaml
-stage: verified
-verdict: clean
-by: owner
-sha: 4f2a9c1
-branch: 41-issues-roadmap
-session: 9f2c1e04-7a3b-4d51-8c6e-2b0f4a7d9e13
-```
-
-The owner tested it at Gate 2 and gave the go-ahead.
-````
-
-**Never post `by: owner` without those words.** Verification is the owner's, like intent: not a
-green build, not a clean review, not a skipped gate, and not silence after a hand-back. The go-ahead
-at Gate 2 counts because the gate asked them to test; one that says outright they did not
-("haven't tried it, ship it anyway") is a go-ahead and not a verification, so §9 runs and no
-`verified` is posted. Nor does a bare `/ship` or "ship it" typed on a session whose Gate 2 never ran.
-If you cannot tell which commit they tested — the head has moved since the last `testing` or
-`reviewed` stage — ask rather than naming one.
+**Post a `testing` stage as you stop, and the owner's verdict on their words** (`stage.md`).
 
 ## 9. On the go-ahead — ship, review, deliver
 
@@ -426,7 +355,7 @@ Reached on the owner's go-ahead at Gate 2, or straight from §8's commit when th
 Never "shall I ship?" and never "shall I push the review's fixes?": both answers are already
 written below.
 
-**`/ship` runs first, then `/review-loop`.** The order is deliberate: shipping first puts the work
+**`/ship-now` runs first, then `/review-loop`.** The order is deliberate: shipping first puts the work
 on a **draft** PR, so the reviewer reads the same diff a human would, the evidence and the review
 both hang off something with a URL, and a session that dies mid-review leaves the code pushed rather
 than stranded in a working tree. The draft PR is the point — nothing is ready for review until the
@@ -435,21 +364,19 @@ loop is clean, and nobody merges a draft. On a cloud session in a repo whose def
 so the repo's check runs on reviewed code; everywhere else, a Mac included, it stays a draft. Either
 way **nothing here merges**.
 
-**Arrived by the go-ahead at Gate 2? Post the owner's `verified` stage first** (§8), at the
-`testing` stage's `sha` — the go-ahead is the owner saying the commit they tried is good, unless
-they said they did not test it (§8). A skipped gate has nothing to verify, and posts none.
+**Arrived by a go-ahead that tested it? Post the owner's `verified` stage first** (`stage.md`).
 
-1. **`/ship`** — re-lints, updates docs, commits, pushes and opens the **draft** PR. `/ship` §8
+1. **`/ship-now`** — re-lints, updates docs, commits, pushes and opens the **draft** PR. `/ship-now` §8
    owns the title (it mirrors the commit subject); do not impose one here, and never a hardcoded
    project prefix — `Sidebar:` is that repo's convention, not every repo's. The body carries
    **`Refs #41`** — **never `Closes`, `Fixes` or `Resolves`**: a merge must not close an issue;
    that is automation writing intent. Capture the URL.
-   **`/ship` §8 then names the PR on the issue** in one unmarked comment,
+   **`/ship-now` §8 then names the PR on the issue** in one unmarked comment,
    `**Draft pull request:** <url> — <title>`, so that from this point the issue leads to its PR,
    even if the review loop runs long. **Check that it did**: read the issue's comments for this
    PR's **full URL**, `https://github.com/<owner>/<repo>/pull/<n>`. A bare `#<n>` doesn't count,
    and nor does a comment naming an earlier PR, since an item can have several. A cloud session's
-   `/ship` may be a snapshot older than that step, so assume nothing about which version is
+   `/ship-now` may be a snapshot older than that step, so assume nothing about which version is
    installed. If no comment carries the URL, post that line yourself. If it cannot be posted,
    print it and ask the user to post it.
 
@@ -459,8 +386,8 @@ they said they did not test it (§8). A skipped gate has nothing to verify, and 
      tell which one it is, stop and ask. Never clone over a directory that already exists.
    - **Branch there without the item's number.** Don't name it `<N>-…`: a board resolving
      branches by convention would credit it to that repo's own issue `<N>`. Name it from the
-     change, as `/ship` §4 would.
-   - **Run `/ship` from that checkout, naming the item in the long form**, `<owner>/<repo>#<N>`
+     change, as `/ship-now` §4 would.
+   - **Run `/ship-now` from that checkout, naming the item in the long form**, `<owner>/<repo>#<N>`
      for this item. Its §7 then writes `Refs <owner>/<repo>#<N>` and posts the *Draft pull
      request* comment on this item's issue. Without the long form it falls to the branch, or to
      that repo's own `.roadmap`, and attaches the PR to the wrong item or to none.
@@ -469,13 +396,9 @@ they said they did not test it (§8). A skipped gate has nothing to verify, and 
    shortcut the loop. Scope it at the PR's own diff (`git diff origin/<default-branch>...HEAD`), and
    tell it the PR URL so its findings and the PR agree. **Each round's fixes are committed and
    pushed as that round ends**, once the repo's lint and tests pass — not saved up for the end — so
-   nothing is lost if the session dies and the PR shows the loop converging. Do not run `/ship` a
+   nothing is lost if the session dies and the PR shows the loop converging. Do not run `/ship-now` a
    second time to do it: the PR exists, and a plain `git push` updates it. Anything the loop defers
-   goes into the Delivered comment, not silently away. `/review-loop` posts its own **`reviewed`
-   stage comment** on the issue once the reviewed code is pushed — do not post a second one from
-   here; if its report says it could not post, print the comment it gave and ask the user to post
-   it. A clean review opens *awaiting your verification — after review*, which only the owner's own
-   words close (§8). **Leave the PR a draft** — a clean verdict is
+   goes into the Delivered comment, not silently away. **Leave the PR a draft** — a clean verdict is
    not a human's approval — **unless this is a cloud session (`surface: web`, §2) and the repo opts
    in**: then `/review-loop`'s *Ready for review* section marks it ready after the clean verdict and
    the final push, waits for the check within its bound, and gives a red check one fix. Let it
@@ -487,7 +410,7 @@ they said they did not test it (§8). A skipped gate has nothing to verify, and 
    A cloud session's `/review-loop` may be a snapshot older than that section, so check its report
    says what happened to the check: if it says nothing and left the PR a draft, say so in the report
    and ask the owner to tap *Ready for review* — never skip it silently.
-3. **The Delivered comment** — what the roadmap PR used to carry, posted **after** the review's
+3. **The Delivered comment** — posted **after** the review's
    fixes — and any fix for a red check — are pushed, so the evidence describes the PR's final head.
    The body is not rewritten.
 
@@ -497,7 +420,8 @@ they said they did not test it (§8). A skipped gate has nothing to verify, and 
 
    **Pull request:** https://github.com/<owner>/<repo>/pull/<n> — <PR title>
 
-   <the measured evidence and decisions; anything the review deferred>
+   <the measured evidence and decisions; each spec criterion the PR's checklist still marks
+   `no evidence yet`; anything the review deferred>
    ```
 
    **On a cloud session in an opted-in repo, the evidence says what happened to the PR's check**:
@@ -508,8 +432,8 @@ they said they did not test it (§8). A skipped gate has nothing to verify, and 
    that the check was skipped and the PR left a draft, because a Mac verifies locally.
 
    **The PR has a line of its own, straight under the heading**, with the full URL and the PR's
-   title. It used to be the tail of the branch line, which made it the easiest thing on the
-   comment to miss. **Keep this order: the heading with the branch, then the PR line, then
+   title — at the tail of the branch line it is the easiest thing on the comment to miss.
+   **Keep this order: the heading with the branch, then the PR line, then
    everything else.** Sidebar's `parse_delivered_comment` (`sidebar/issues.py`) takes the
    **first** ``branch `…` `` after the marker as the branch, and the **first**
    `https://github.com/<owner>/<repo>/pull/<n>` as the PR. A PR title can contain either, so the
@@ -532,12 +456,6 @@ they said they did not test it (§8). A skipped gate has nothing to verify, and 
    whole set, and `/roadmap-done` reads the status in brackets.
    A later pick-up delivers in a comment of its own, and the boards read only a Delivered comment
    newer than the latest start, so each comment's first PR is that pick-up's.
-
-   Measured 2026-10-18 against Sidebar `26f8c89`, by feeding comments in this layout straight to
-   `parse_delivered_comment`: one PR, two PRs in this order, and adversarial titles all give the
-   right branch and PR. The opposite order gives the earlier PR, and a branch line below a title
-   containing ``branch `…` `` gives the wrong branch. Sidebar's `tests/test_item_flow.py` covers
-   only the old one-line layout. A test for this one belongs to saintsim/Sidebar#168.
 
    It is read months later as settled fact: **cite the file and the thing, never a line number**;
    **produce each citation in the same turn as the sentence citing it**; **record what you observed
@@ -563,10 +481,8 @@ the review-loop verdict; on a cloud session in an opted-in repo, that the PR was
 and what its check reported (or that it could not be marked ready and the owner was asked to) — on a
 Mac, that the check was skipped and the PR left a draft; on a run that skipped Gate 2, everything §8
 would have reported — above all **decisions and open points** and **how to try it** — since this
-report is the first time the owner sees the work; the start, stage and Delivered comment URLs, and
-— after a clean review — that the item reads *awaiting your verification* until the owner says they
-have tested the PR's head; anything
-deferred or out of scope; and that **the PR is a draft — or marked ready, on a cloud session in an
+report is the first time the owner sees the work; the start, spec, stage and Delivered comment
+URLs; anything deferred or out of scope; and that **the PR is a draft — or marked ready, on a cloud session in an
 opted-in repo — and the issue stays open until the owner merges it and runs `/roadmap-done`**. Then
 **name the item you would pick up next and why** — one line, from open issues whose dependencies are
 all closed as completed — and say plainly that **the owner applies `intent:next` themselves** (one
@@ -578,10 +494,9 @@ If a branch `<N>-*` or `rm-NN-*` for this item exists, locally or on the remote,
 Work out where it got to — `git log`, `git status`, `gh pr list --head <branch>` or
 `list_pull_requests`, the issue's comments — say so, and rejoin: still implementing, waiting at
 Gate 2, reviewed but unshipped, or shipped with the Delivered comment outstanding. **A resume is a
-pick-up: post a new start comment (§2) with `branch:` set and the paragraph stating the real state**,
-and make sure `in-progress` is on. Never edit the earlier comment. Past Gate 2, pick up at the
-matching step of §9. **The issue's stage comments say where it got to** — the latest `testing`,
-`reviewed` or `verified`, and whether its `sha` is still the branch's head — so read them with the
-rest. A resume on a cloud session that finds the item waiting at Gate 2 goes
-on into §9 too, since that gate is not for the web (*Touch points*). Say in the report that the
-earlier session stopped for a local test that was never recorded as done.
+pick-up: post a new start comment (§2) with `branch:` set and the paragraph stating the real
+state**, and make sure `in-progress` is on. Never edit the earlier comment. **Read the spec comments
+and stages and act as `spec.md` §7 says**; the latest build stage's `sha` says how far it got. Past Gate 2, pick up at the matching step of §9 — and a
+resume on a cloud session that finds the item waiting at Gate 2 goes on into §9 too, since that gate
+is not for the web (*Touch points*). Say in the report that the earlier session stopped for a local
+test that was never recorded as done.

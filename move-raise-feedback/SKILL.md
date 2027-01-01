@@ -49,7 +49,7 @@ In the **backend repo** (use `git -C <backend>`):
 2. Copy the feedback file to `<backend>/docs/client-feedback/<YYYY-MM-DD>-<client>-<slug>.md` (fix any relative links so they resolve from the backend repo).
 3. Commit — subject e.g. `docs(client-feedback): <client> feedback — <topic>`; British-English body; end with:
    ```
-   Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
+   Co-Authored-By: Claude <noreply@anthropic.com>
    ```
 4. Push `-u`, then open a **draft** PR in `MoveIt-API`:
    ```sh
@@ -65,6 +65,6 @@ In the **backend repo** (use `git -C <backend>`):
 **Never create git hooks.** Never operate in a detached HEAD in either repo.
 
 ### 4. Report
-- Client id + the client-side feedback file written (note it's **uncommitted** — ship it with the client's own work via `/ship`).
+- Client id + the client-side feedback file written (note it's **uncommitted** — ship it with the client's own work via `/ship-now`).
 - The backend branch + **draft PR URL**, flagged as **awaiting the backend author's review** (they merge it in, then answer via `/move-answer-feedback`).
 - Scoreboard rows added/updated.

@@ -1,6 +1,6 @@
 ---
 name: move-answer-feedback
-description: MoveIt ecosystem — from the MoveIt-API backend, address the clients' inbound feedback and prepare replies. Run from the MoveIt-API repo. Reads the newest un-answered client feedback (iOS and/or web-desk), implements the backend changes to address the asks, and writes a dated backend-response file per client with a delivered/answered/deferred/declined status table mirroring the client's ask numbers. Leaves shipping to /ship.
+description: MoveIt ecosystem — from the MoveIt-API backend, address the clients' inbound feedback and prepare replies. Run from the MoveIt-API repo. Reads the newest un-answered client feedback (iOS and/or web-desk), implements the backend changes to address the asks, and writes a dated backend-response file per client with a delivered/answered/deferred/declined status table mirroring the client's ask numbers. Leaves shipping to /ship-now.
 user-invocable: true
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash
 ---
@@ -40,4 +40,4 @@ For each client answered, write `docs/client-feedback/<YYYY-MM-DD>-backend-respo
 - Which clients you answered and the inbound files addressed.
 - Backend changes made (migrations/contract/docs), grouped, with local check/test status.
 - The `backend-response-<client>.md` file(s) written, with a one-line tally (delivered/answered/deferred/declined).
-- **Next step for the human:** run `/ship` to open a draft PR for the backend changes + replies. The clients then pull the replies via `/move-apply-feedback`. Do not ship or merge from here.
+- **Next step for the human:** run `/ship-now` to open a draft PR for the backend changes + replies. The clients then pull the replies via `/move-apply-feedback`. Do not ship or merge from here.

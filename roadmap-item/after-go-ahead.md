@@ -11,17 +11,17 @@ does the opposite. The resolution, conventions and shared-checkout rules still a
 
 ## 8. On the go-ahead — ship, review, then the roadmap
 
-**`/ship` runs first, then `/review-loop`**, the same order as the issues flow and for the same
+**`/ship-now` runs first, then `/review-loop`**, the same order as the issues flow and for the same
 reason: the review then reads the diff on a **draft** PR rather than a working tree, and a session
 that dies mid-review leaves the work pushed instead of stranded.
 
-1. **`/ship`** — it re-lints, updates docs, commits, pushes and opens the **draft** code PR. Title
+1. **`/ship-now`** — it re-lints, updates docs, commits, pushes and opens the **draft** code PR. Title
    prefixed with project and item, e.g. `<Project>: RM-25 — <what it does>`. **Capture the PR URL** —
    the roadmap PR must link it.
 2. **`/review-loop`** — invoke it with the **Skill** tool and let it run to a clean verdict; don't
    shortcut the loop. Scope it at the PR's diff and give it the PR URL. **Each round's fixes are
    committed and pushed as that round ends**, never saved up for the end — a plain push on the same
-   branch, never a second `/ship` run, which would try to open a second PR — and the PR stays a
+   branch, never a second `/ship-now` run, which would try to open a second PR — and the PR stays a
    **draft**, unless this is a cloud session and the code repo's default branch says
    `verify: ready-for-review` in its `.roadmap`: then `/review-loop` marks the code PR ready after
    its clean verdict and reads the check (its *Ready for review* section), and the result goes in
@@ -126,7 +126,7 @@ verification. Say which of the two you judged the change to be.
 All of this **from the worktree path**.
 
 - Subject: `<Project>: RM-25 done — <what shipped>, and RM-26 next`. End with the same
-  `Co-Authored-By:` trailer `/ship` uses.
+  `Co-Authored-By:` trailer `/ship-now` uses.
 - Stage explicitly by path — never `git add -A`.
 - **Push with the branch named: `git push -u origin rm-<id>-<project>-roadmap`.** A worktree branch
   created off `origin/<default-branch>` inherits it as upstream, so a bare `git push` fails — and the

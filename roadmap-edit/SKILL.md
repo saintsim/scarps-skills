@@ -11,7 +11,11 @@ directly; resolve `RM-NN` by searching open and closed titles for the prefix `RM
 the start of the title. **Read the issue first** (`issue_read` / `gh issue view N`) and show its
 number and title before changing it.
 
-**GitHub access:** the `mcp__github__*` tools if available (the web), else `gh` on a Mac. If neither
+**GitHub access:** the `mcp__github__*` tools where they are loaded, else `gh`. On a cloud session
+`gh issue …` and `gh pr …` go through GraphQL and are refused with HTTP 403 (`gh issue list`
+measured 2026-12-03, with no `mcp__github__*` tools loaded), while `gh api` on REST paths
+works: there, run each `gh issue` or `gh pr` command below as its REST call on
+`repos/<owner>/<repo>/issues/<N>` (and its `/comments` and `/labels`) or `…/pulls`. If none of these
 works, **print the exact edit — field, old value, new value — and ask the user to apply it.**
 
 ## The rule

@@ -29,22 +29,21 @@ grep -E '^(repo|kind|path):' "$(git rev-parse --show-toplevel)/.roadmap"
   matching its remote against each item's `repos:`; follow that, and if it resolves to nothing, ask.
 
 Both flows share the same shape — resolve the item, mark the pick-up (issues flow), read before you
-build, Gate 1 if the item is too thin, branch, implement, verify, Gate 2 for the user to test, then
-**`/ship` to a draft PR, `/review-loop` over that PR**, and record the result — and
-the same rules: **`intent` is hand-owned** — the only word either flow writes is `intent:now` at
-pick-up on the issues flow, because *work on #41* is the owner instructing that the item is current
-rather than anything read off the code, and the markdown flow writes no intent at pick-up at all;
-neither ever writes `next`, `later` or `idea`, or closes an item. PRs open as **drafts**;
-British English. What differs is where the item lives and how completion is recorded (a paired
-Open-Road PR for markdown; a Delivered comment on the issue for issues, with the owner's
-`/roadmap-done` closing it once the PR has merged). On the issues flow the middle is recorded too, as
-`<!-- sidebar:stage -->` comments: `testing` at Gate 2, `reviewed` from `/review-loop`, and
-`verified`, `by: owner` only on the owner's own words that they tested it (`issues.md` §8).
+build, Gate 1 (issues flow: a reviewed spec on the issue, `spec.md`; markdown flow: a question only
+if the item is too thin), branch, implement, verify, Gate 2 for the user to test, then **`/ship-now`
+to a draft PR, `/review-loop` over that PR**, and record the result — and the same rules: **`intent`
+is hand-owned** — the only word either flow writes is `intent:now` at pick-up on the issues flow,
+because *work on #41* is the owner instructing that the item is current rather than anything read
+off the code, and the markdown flow writes no intent at pick-up at all; neither ever writes `next`,
+`later` or `idea`, or closes an item. PRs open as **drafts**; British English. What differs is where
+the item lives and how completion is recorded (a paired Open-Road PR for markdown; a Delivered
+comment on the issue for issues, with the owner's `/roadmap-done` closing it once the PR has
+merged). The issues flow records the middle as `<!-- sidebar:stage -->` comments (`issues.md` §8).
 
 **Gate 2 is for a Mac.** It exists so the owner can try the change on the machine it was built on;
 a session on claude.ai or the Claude phone app has no local checkout for them to try, and the owner
 reads the change on the GitHub PR, once it has been through `/review-loop`. So **on a cloud session
-Gate 2 is skipped**: build, verify, `/ship`, `/review-loop` and the record of delivery all run
+Gate 2 is skipped**: build, verify, `/ship-now`, `/review-loop` and the record of delivery all run
 without a stop, and the final report is the hand-off — a reviewed draft PR, never a question about
 whether to ship it. In a repo whose default branch's `.roadmap` says `verify: ready-for-review`, a
 cloud session's `/review-loop` ends by marking that PR ready so the repo's check runs on it; nothing
@@ -52,5 +51,6 @@ ever merges it. The surface is the one the issues flow already measures for the 
 (`issues.md` §2), and each flow says where it runs that test. On a Mac the gate stays.
 
 If the user's opening message waives the second gate — "don't wait for me to test", "go all the way
-through", or equivalent — say so at the start and run straight through, in either flow. The reverse
-holds on a cloud session: "stop for me to test" or equivalent keeps the gate.
+through", or equivalent — say so at the start and run straight through Gate 2, in either flow — it
+never skips a spec that stops for the owner (`spec.md` §5). The reverse holds on a cloud session:
+"stop for me to test" or equivalent keeps the gate.
