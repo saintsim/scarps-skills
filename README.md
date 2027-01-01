@@ -264,6 +264,11 @@ Each `.md` in a skill holds at most 1,500 words. Files already over that are lis
 check compares it against the default branch's copy. `CLAUDE.md` (*Length*) says what a skill keeps
 and what it sheds.
 
+`./check-examples.sh` feeds every marked start, stage, spec and Delivered example in the skills to
+Sidebar's own parsers, read from a Sidebar checkout's `origin/main` (`--sidebar DIR`, `$SIDEBAR_DIR`,
+or a clone beside this one); with no checkout or no Python 3.11+ — a cloud session — it checks
+nothing and exits 2.
+
 ## Install
 
 There are two places these skills need to be installed, because local Claude Code and
