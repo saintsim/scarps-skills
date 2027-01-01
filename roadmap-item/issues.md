@@ -346,7 +346,7 @@ Do **not** run `/ship-now` or `/review-loop` yet — the evidence must describe 
 the user reports a problem, fix it on the same branch, re-verify, and hand back again — the gate
 repeats; the skill does not restart.
 
-**Post a `testing` stage as you stop, and the owner's verdict on their words** (`stage.md`).
+**Read `stage.md` beside this file before you stop or record the owner's verdict.**
 
 ## 9. On the go-ahead — ship, review, deliver
 
@@ -364,7 +364,7 @@ loop is clean, and nobody merges a draft. On a cloud session in a repo whose def
 so the repo's check runs on reviewed code; everywhere else, a Mac included, it stays a draft. Either
 way **nothing here merges**.
 
-**Arrived by a go-ahead that tested it? Post the owner's `verified` stage first** (`stage.md`).
+**After a go-ahead that tested it, post the owner's `verified` stage first** (`stage.md`).
 
 1. **`/ship-now`** — re-lints, updates docs, commits, pushes and opens the **draft** PR. `/ship-now` §8
    owns the title (it mirrors the commit subject); do not impose one here, and never a hardcoded

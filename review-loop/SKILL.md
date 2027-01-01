@@ -304,8 +304,8 @@ question — never ask whether to ship.
 rounds already committed, if the change is on a PR, and report the state. Nor does it mark
 anything ready (*Ready for review*).
 
-Then, once the reviewed code is on the PR, **post the stage comment** (`stage.md`, beside this
-file) and **check for the opt-in below**. In a repo that has not
+Then, once the reviewed code is on the PR, **read `stage.md` beside this file and post the stage
+comment it gives**, then **check for the opt-in below**. In a repo that has not
 opted in, the loop is over and the PR stays a draft.
 
 ## Ready for review — only where the repo opts in to a check
@@ -373,7 +373,7 @@ session refuses with HTTP 403, while `gh api` on REST paths answers:
 - **To read it:** `gh api repos/<owner>/<repo>/pulls/<n> --jq .draft` (REST — `gh pr view` was
   refused like `gh pr ready`), or `pull_request_read` with `get`.
 
-The read after every change is what proves it took.
+Read it back after every change.
 **A change back to draft that fails** leaves a ready PR this section meant to withdraw: say so
 plainly in the report, with the PR's URL and why it should be a draft, and ask the owner to convert
 it — never report it as a draft when the read says otherwise.
@@ -461,7 +461,7 @@ or `gh api repos/<owner>/<repo>/actions/runs/<run-id>/jobs` for the failed step 
     the time and head and a fresh 60-minute bound.
   - **`NEEDS_WORK`** → the attempt is spent.
 
-  Either way, post the second `reviewed` stage at the fix's head (`stage.md`).
+  Either way, post a second `reviewed` stage as `stage.md` says.
 - **The attempt is spent** — the reviewer would not pass the fix, or the re-run comes back
   `FAILURE`, `NO_RUN` or `ERROR` → **put the PR back to draft** and report: every run's URL, the
   failure in the log's own words, what the fix tried, and, if the reviewer did not pass it, that the
