@@ -28,6 +28,7 @@ apply_repo="" apply_pr=""
 if [ "${1:-}" = "--apply" ]; then
   [ $# -eq 5 ] || usage
   apply_repo=$2 apply_pr=$3
+  [[ $apply_pr =~ ^[0-9]+$ ]] || usage
   shift 3
 fi
 [ $# -eq 2 ] || usage
@@ -54,17 +55,22 @@ risky=() low=() normal=() proves="" has_profile=0 unreadable=""
 roadmap=$(git show "origin/$base:.roadmap" 2>/dev/null | tr -d '\r')
 current=""
 while IFS= read -r line; do
-  # A list item belongs to the key above it; anything unindented ends the list.
-  if [ -n "$current" ] && [[ $line =~ ^[[:space:]]+-[[:space:]]*(.*)$ ]]; then
-    item=$(sed -E "s/(^|[[:space:]]+)#.*\$//; s/[[:space:]]+\$//; s/^[\"']//; s/[\"']\$//" <<<"${BASH_REMATCH[1]}")
+  # A list item belongs to the key above it, indented or not (YAML allows both).
+  if [ -n "$current" ] && [[ $line =~ ^[[:space:]]*-([[:space:]]+(.*))?$ ]]; then
+    item=$(sed -E "s/(^|[[:space:]]+)#.*\$//; s/[[:space:]]+\$//; s/^[\"']//; s/[\"']\$//" <<<"${BASH_REMATCH[2]}")
     [ -n "$item" ] || continue
     case "$current" in risky) risky+=("$item") ;; low) low+=("$item") ;; normal) normal+=("$item") ;; esac
     continue
   fi
   [[ $line =~ ^[[:space:]]*(#.*)?$ ]] && continue    # blank and comment lines keep a list open
+  # Anything else indented under a profile key (a nested mapping, say) is never guessed at.
+  if [ -n "$current" ] && [[ $line =~ ^[[:space:]] ]]; then
+    unreadable="\`$current:\` holds something other than a list of globs"; continue
+  fi
   current=""
-  [[ $line =~ ^([A-Za-z_]+):[[:space:]]*(.*)$ ]] || continue
-  key=${BASH_REMATCH[1]} value=${BASH_REMATCH[2]}
+  # A key, bare or quoted, with or without a space before the colon — all the same key to YAML.
+  [[ $line =~ ^[\"\']?([A-Za-z_]+)[\"\']?[[:space:]]*:([[:space:]].*)?$ ]] || continue
+  key=${BASH_REMATCH[1]} value=$(sed -E 's/^[[:space:]]+//' <<<"${BASH_REMATCH[2]}")
   lower=$(tr '[:upper:]' '[:lower:]' <<<"$key")
   case "$key" in
     risky|low|normal)
@@ -76,7 +82,7 @@ while IFS= read -r line; do
       proves=$(sed -E "s/(^|[[:space:]]+)#.*\$//; s/[[:space:]]+\$//; s/^[\"']//; s/[\"']\$//" <<<"$value") ;;
     *)
       # `Risky:` is a typo for a profile key, not another key: report it rather than ignore it.
-      case "$lower" in risky|low|normal|proves) has_profile=1 unreadable="key spelt \`$key:\`" ;; esac ;;
+      case "$lower" in risky|low|normal) has_profile=1 unreadable="key spelt \`$key:\`" ;; esac ;;
   esac
 done <<<"$roadmap"
 
@@ -106,7 +112,9 @@ is_image_evidence() {
   ext=${lower##*.}
   case "$ext" in svg|png|jpg|jpeg|gif|webp) ;; *) return 1 ;; esac
   [[ $lower == docs/mockups/* ]] && return 0
-  [[ /$lower/ == */*screenshot*/* || /$lower/ == */*snapshot*/* ]] && return 0
+  # A directory segment containing screenshot or snapshot; the file's own name does not count.
+  [[ $lower == */* ]] || return 1
+  [[ /${lower%/*}/ == */*screenshot*/* || /${lower%/*}/ == */*snapshot*/* ]] && return 0
   return 1
 }
 
@@ -120,15 +128,19 @@ while IFS= read -r -d '' rec; do
     IFS= read -r -d '' old; IFS= read -r -d '' path
   fi
   paths+=("$path"); [ -n "$old" ] && paths+=("$old")
-  # A test file that existed at the merge-base and lost or changed a line: a pure rename loses none.
+  # numstat prints `-` for a binary even when the rename changed nothing, so compare the blobs.
+  if [ -n "$old" ] && [ "$(git rev-parse -q --verify "$mb:$old" 2>/dev/null)" = \
+       "$(git rev-parse -q --verify "HEAD:$path" 2>/dev/null)" ]; then
+    continue
+  fi
+  # A test file that existed at the merge-base and lost or changed a line.
   before=${old:-$path}
   if is_test_file "$before" && git cat-file -e "$mb:$before" 2>/dev/null &&
      { [ "$deleted" = "-" ] || [ "$deleted" -gt 0 ]; }; then
     edited_tests+=("$before")
   fi
-  # Added or modified evidence: still present at the head, and not a pure rename of old evidence.
-  if is_image_evidence "$path" && git cat-file -e "HEAD:$path" 2>/dev/null &&
-     { [ -z "$old" ] || [ "$added" = "-" ] || [ "$added" -gt 0 ] || [ "$deleted" -gt 0 ]; }; then
+  # Added or modified evidence, still present at the head.
+  if is_image_evidence "$path" && git cat-file -e "HEAD:$path" 2>/dev/null; then
     images+=("$path")
   fi
 done < <(git diff -M --numstat -z "$mb" HEAD)
@@ -188,37 +200,39 @@ echo "lane:$lane risk:$tier"
 for r in "${reasons[@]}"; do echo "reason: $r"; done
 [ -n "$apply_repo" ] || exit 0
 
-# --- --apply: raise, never lower; an equal label is left alone; a higher one stays -----------------
+# --- --apply: raise, never lower; an equal label is left alone; a higher one stays ------------------
 status=0
 colour() { case "$1" in risk:high) echo b60205 ;; risk:normal) echo fbca04 ;; risk:low) echo 0e8a16 ;; *) echo 5319e7 ;; esac; }
 
-existing=$(gh api "repos/$apply_repo/issues/$apply_pr/labels" --jq '.[].name' 2>/dev/null) ||
+existing=$(gh api --paginate "repos/$apply_repo/issues/$apply_pr/labels" --jq '.[].name' 2>/dev/null) ||
   { echo "label: unreadable on $apply_repo#$apply_pr; add lane:$lane and risk:$tier by hand"; exit 3; }
 
 propose() {   # family, proposed value, rank function
-  local family=$1 value=$2 rankf=$3 want="$1:$2" have="" top=0 name r
+  local family=$1 value=$2 rankf=$3 want="$1:$2" have="" highest=0 name r
   while IFS= read -r name; do
     [[ $name == "$family:"* ]] || continue
     r=$($rankf "${name#"$family":}")
     if [ "$r" -eq 0 ]; then echo "label: left $name alone (not a $family value this script knows)"; continue; fi
-    have="$have $name"; [ "$r" -gt "$top" ] && top=$r
+    have="$have $name"; [ "$r" -gt "$highest" ] && highest=$r
   done <<<"$existing"
   local mine; mine=$($rankf "$value")
-  if [ "$top" -gt "$mine" ]; then
+  if [ "$highest" -gt "$mine" ]; then
     echo "label: kept$have; proposed $want"; return
   fi
-  if [[ " $have " == *" $want "* ]] && [ "$top" -eq "$mine" ]; then
-    echo "label: kept $want"; return
+  if [[ " $have " == *" $want "* ]]; then
+    # Already there; a lower label left by an earlier refused removal is still retried below.
+    [ "$have" = " $want" ] && { echo "label: kept $want"; return; }
+  else
+    # The label has to exist before it can be added.
+    if ! gh api "repos/$apply_repo/labels/$want" >/dev/null 2>&1; then
+      gh api -X POST "repos/$apply_repo/labels" -f name="$want" -f color="$(colour "$want")" \
+        -f description="proposed by /review-loop; the manager or the owner may change it" >/dev/null 2>&1 ||
+        { echo "label: could not create $want; add it by hand"; status=3; return; }
+    fi
+    gh api -X POST "repos/$apply_repo/issues/$apply_pr/labels" -f "labels[]=$want" >/dev/null 2>&1 ||
+      { echo "label: could not add $want; add it by hand"; status=3; return; }
+    [ -z "$have" ] && { echo "label: added $want"; return; }
   fi
-  # The label has to exist before it can be added.
-  if ! gh api "repos/$apply_repo/labels/$want" >/dev/null 2>&1; then
-    gh api -X POST "repos/$apply_repo/labels" -f name="$want" -f color="$(colour "$want")" \
-      -f description="proposed by /review-loop; the manager or the owner may change it" >/dev/null 2>&1 ||
-      { echo "label: could not create $want; add it by hand"; status=3; return; }
-  fi
-  gh api -X POST "repos/$apply_repo/issues/$apply_pr/labels" -f "labels[]=$want" >/dev/null 2>&1 ||
-    { echo "label: could not add $want; add it by hand"; status=3; return; }
-  if [ -z "$have" ]; then echo "label: added $want"; return; fi
   for name in $have; do
     [ "$name" = "$want" ] && continue
     if gh api -X DELETE "repos/$apply_repo/issues/$apply_pr/labels/$name" >/dev/null 2>&1; then

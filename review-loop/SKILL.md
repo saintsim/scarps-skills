@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Loop an independent Fable sub-agent code review and fix cycle until Fable judges the changes clean and good to ship. Fable reviews only; you fix every finding; the same sub-agent re-reviews; repeat until clean. Each round first merges in the latest default branch if the branch is behind. Then the reviewed code goes on a draft PR without asking — pushed to the PR it was reviewed on, or shipped with /ship-now when there was none — and, only on a cloud session in a repo whose `.roadmap` opts in with a `verify` line set to `ready-for-review`, the PR is marked ready so its check runs, and a red check gets one bounded fix. Posts a `reviewed` stage comment on the PR's roadmap issue. Never merges. Findings too big to fix now are recorded — as a `deferred`-labelled issue where the project's roadmap is issues, else in its deferred-review log — never silently ignored.
+description: Loop an independent Fable sub-agent code review and fix cycle until Fable judges the changes clean and good to ship. Fable reviews only; you fix every finding; the same sub-agent re-reviews; repeat until clean. Each round first merges in the latest default branch if the branch is behind. Then the reviewed code goes on a draft PR without asking — pushed to the PR it was reviewed on, or shipped with /ship-now when there was none — and, only on a cloud session in a repo whose `.roadmap` opts in with a `verify` line set to `ready-for-review`, the PR is marked ready so its check runs, and a red check gets one bounded fix. Posts a `reviewed` stage comment on the PR's roadmap issue, and labels the PR with a proposed lane and tier. Never merges. Findings too big to fix now are recorded — as a `deferred`-labelled issue where the project's roadmap is issues, else in its deferred-review log — never silently ignored.
 user-invocable: true
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash, Agent, SendMessage, Skill, mcp__github__add_issue_comment, mcp__github__issue_read, mcp__github__list_pull_requests, mcp__github__update_pull_request, mcp__github__pull_request_read, mcp__github__actions_list, mcp__github__get_job_logs, mcp__claude-code-remote__subscribe_pr_activity, mcp__claude-code-remote__unsubscribe_pr_activity, mcp__claude-code-remote__send_later, mcp__claude-code-remote__delete_trigger
 ---
@@ -34,11 +34,12 @@ is the common case — review the **PR's own diff**, `git diff origin/<default-b
 say which PR you are reviewing. Three rules follow from the code being pushed:
 
 - **Every fix has to reach the PR, at the end of every round** — not once the loop goes clean.
-  Commit on the same branch and push; a plain `git push` updates the PR. **Never run `/ship-now` to do
-  it**: it would try to open a second PR.
-- **Leave the PR a draft while the loop runs, and never merge it.** **The one exception is a cloud session in a repo that opts in
-  to a ready-for-review check** (*Ready for review*, below): there, after the clean verdict and the
-  final push, the session marks the PR ready and reads the check. Everywhere else the PR stays a draft. No repo's opt-in ever permits a merge.
+  Commit on the same branch and push; a plain `git push` updates the PR. **Never run `/ship-now` to
+  do it**: it would try to open a second PR.
+- **Leave the PR a draft while the loop runs, and never merge it. The one exception is a cloud
+  session in a repo that opts in to a ready-for-review check** (*Ready for review*, below): there,
+  after the clean verdict and the final push, the session marks the PR ready and reads the check.
+  Everywhere else the PR stays a draft. No repo's opt-in ever permits a merge.
 - **If a push needs approval, the loop is not unattended any more.** Say so at the first round it
   happens, keep going, and never report a round as pushed when it was not — the final report names
   every commit still sitting unpushed. Worth telling the user once: one entry,
@@ -47,10 +48,8 @@ say which PR you are reviewing. Three rules follow from the code being pushed:
 
 ### Before every review — bring the branch up to the latest default branch
 
-**The reviewer reads the diff that would merge, never one against a stale base.** A branch cut days
-ago is reviewed against code that has since moved, so a conflict, a duplicated fix or a rule that
-changed under it is invisible until the merge. So **before round 1, and again before each
-re-review**, fetch and check:
+**The reviewer reads the diff that would merge, never one against a stale base.** So **before round
+1, and again before each re-review**, fetch and check:
 
 ```sh
 base=$(git remote show origin | sed -n 's/.*HEAD branch: //p')
@@ -134,8 +133,9 @@ Review dimensions (make these explicit in the reviewer's prompt):
 - **Spec conformance** — hand the reviewer the item's spec: on the issue the PR `Refs` (else the
   branch's `<N>-`), the last comment whose body starts `<!-- sidebar:spec -->` and whose author is
   an owner, member or collaborator. Quoting the spec line each time, it reports a Behaviour
-  criterion with no evidence in the diff, and anything the spec did not ask for, a file outside
-  *Touches* included (an S spec has none: judge Behaviour alone). The loop's own fixes and
+  criterion with no evidence in the diff (code, and the spec's *Proof*), and anything the spec did
+  not ask for or lists under *Not doing*, a file outside *Touches* included (an S spec has none:
+  judge Behaviour alone). The loop's own fixes and
   `/ship-now`'s lint or docs edits are not findings. No spec, or unreadable → say which, and review
   against the task or issue body.
 - **Design adherence** — does it match the intended design; and are there **hardcoded reusable design
@@ -157,8 +157,7 @@ Review dimensions (make these explicit in the reviewer's prompt):
 ### Each round — show the user the findings in full
 
 When the reviewer's report arrives — round 1 and every re-review — **relay the findings to the user
-in full before you start fixing**. The loop runs unattended, so this text is the user's only window
-into what Fable actually said:
+in full before you start fixing**:
 
 - State the verdict, then list **every** finding with its number, `file:line`, severity, category,
   and the reviewer's actual description — quote or faithfully reproduce it. A one-line summary may
@@ -185,7 +184,7 @@ reviewer hasn't ruled on is an open finding.
 
 ### Each round — self-review before re-review
 
-Fix-introduced collateral is the number-one cause of extra rounds, so before sending fixes back:
+Before sending fixes back:
 
 1. **Re-read every hunk you edited, plus the comments and doc sentences around it.** Did a fix make a
    nearby comment, module doc, README or CLAUDE.md claim stale or inverted? Fix those now.
@@ -197,12 +196,11 @@ Fix-introduced collateral is the number-one cause of extra rounds, so before sen
    cannot be compiled or run in this environment, say so explicitly to the reviewer and flag those
    areas for its hardest scrutiny. Do not create git hooks.
 4. **Commit the round and push it**, where the change is on a PR — **every round, before the
-   re-review**, so nothing is lost if the session dies and the PR shows the loop converging round by
-   round rather than arriving as one opaque commit. The checks in step 3 come first: a round that
+   re-review**. The checks in step 3 come first: a round that
    does not build does not get pushed, it gets fixed. One commit per round, its subject naming the
    round and what it fixed — `Second review round: fix a blocking fault the first round introduced`
    is the shape — staged by path, never `git add -A`. A plain `git push`, always: **never amend,
-   rebase or force-push**, since the reviewer and the PR both read the history you are rewriting.
+   rebase or force-push**.
    Note the pushed head, and tell the reviewer in the next step that its re-review is against a
    pushed commit rather than a working tree.
 5. **Update the PR's `## Spec` checklist**, if it has one: each criterion the pushed head now
@@ -249,9 +247,9 @@ answer each round — the user cares whether the review is converging.
   either keep it out of this ship or send it back to the reviewer — never ship unreviewed changes
   under a CLEAN flag.
 
-**Fresh eyes (optional):** if the diff is large (roughly 1,000+ lines) or the loop passes round 3, spawn **one** additional fresh Fable
-reviewer for a single independent pass, and feed anything it finds back into the main loop as
-ordinary findings.
+**Fresh eyes (optional):** if the diff is large (roughly 1,000+ lines) or the loop passes round 3,
+spawn **one** additional fresh Fable reviewer for a single independent pass, and feed anything it
+finds back into the main loop as ordinary findings.
 
 **Safety cap:** if you reach **6 rounds** without converging, or findings start oscillating (fixing A
 reopens B), **stop** and report the state to the user rather than looping forever.
@@ -259,8 +257,8 @@ reopens B), **stop** and report the state to the user rather than looping foreve
 ## When the loop ends — put the reviewed code on a draft PR, without asking
 
 **Never end by asking whether to ship or whether the review's fixes have been pushed.** A finished
-loop leaves reviewed work on its GitHub PR, on every surface. Take the first rule that matches, once the verdict is `CLEAN` or `CLEAN_AFTER_NITS` and
-its nits are fixed:
+loop leaves reviewed work on its GitHub PR, on every surface. Take the first rule that matches, once
+the verdict is `CLEAN` or `CLEAN_AFTER_NITS` and its nits are fixed:
 
 1. **The change is on a PR** — the roadmap loop's case. Every round is already pushed (*Scope*);
    check it is so, because there are two ways it may not be:
@@ -317,6 +315,7 @@ reasons, and labels the PR by REST — raising a lower label, never lowering one
 line per action. Relay every line. The labels are a proposal: the project's manager makes the final
 call, and the owner asking for a demo wins.
 
+- **Exit 2** → a spec value it does not know: pass `-` for it, and say so.
 - **Exit 3** → print the labels for the owner to add.
 - **`NO_BASE`**, or the script is missing or cannot run → add no labels, and say why.
 - **No `gh`** → run it without `--apply`, then set the labels with `issue_write` (the whole set,
@@ -426,9 +425,8 @@ Its last line is the outcome:
   The failed run ids follow. Go to *A red check*.
 - **`NO_RUN`** → no run started: the workflow's own filters (a branch-name pattern, say) may
   exclude this PR. **Put the PR back to draft** and report it; never re-toggle to coax a run.
-- **`TIMEOUT`** → runs started, none has failed, but some are still queued or running. A self-hosted
-  runner can be asleep or busy, and a run queued that long is the owner's to look at, not the
-  session's to wait out. Report the run URLs; **the PR stays ready**, because the run is attached to
+- **`TIMEOUT`** → runs started, none has failed, but some are still queued or running. Report the
+  run URLs; **the PR stays ready**, because the run is attached to
   it and will report there by itself.
 - **`ERROR`** → `gh api` failed; the cause follows. Report it and put the PR back to draft —
   nothing is watching.
@@ -488,7 +486,8 @@ A finding too big to fix now is **recorded, never silently ignored**. Where it i
 how the project keeps its roadmap, and there is one question to ask: does the repo's `.roadmap` say
 `kind: github-issues`?
 
-**Yes — file an issue on that repo, labelled `deferred` and nothing else.** Create the label if it is missing (no-op when it is not):
+**Yes — file an issue on that repo, labelled `deferred` and nothing else.** Create the label if it
+is missing (no-op when it is not):
 
 ```sh
 gh label create deferred --color c5def5 \
