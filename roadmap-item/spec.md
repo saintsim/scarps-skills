@@ -94,8 +94,7 @@ URL. The id is the number after `#issuecomment-`.
 
 ## 4. Review — M and L
 
-**S skips it** and builds (§5); with no stage it reads *spec in review* until the Delivered
-comment.
+**S skips it** and builds (§5); how a board reads it is in saintsim/Sidebar `docs/item-flow.md`.
 
 Otherwise run `/plan-review spec #<N> <spec comment URL> <spec file>` with the Skill tool. It
 reviews, posts any revised spec and the `spec` stage, and reports the verdict, rounds and the
