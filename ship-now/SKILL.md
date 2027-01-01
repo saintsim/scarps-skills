@@ -126,8 +126,8 @@ the wrong item. Write the long form in the body (§8), and post the PR comment o
 Otherwise: no `.roadmap`, or no `kind: github-issues` line → this repo is not on issues; skip to §8
 and write no reference. Else take the item from, in order:
 
-1. **The branch** (it beats a named id, the opposite of `/roadmap-checkin`: the branch is what
-   ships) — `<N>-<slug>` is issue `N`, `rm-NN-*` is the alias `RM-NN`. This is the
+1. **The branch** (tried first, the opposite of `/roadmap-checkin`: the branch is what ships) —
+   `<N>-<slug>` is issue `N`, `rm-NN-*` is the alias `RM-NN`. This is the
    convention, so it usually answers.
 2. **An id the user or the calling skill named** in this session.
 3. **A start comment you posted** for this work.
@@ -149,9 +149,11 @@ gh pr list --head "$(git branch --show-current)" --state open    # or list_pull_
 
 An **open PR already on this branch** — the usual case when review fixes follow a first `/ship-now` — is
 the one to keep: the push in §6 has already updated it. Do not open a second, do not close and
-reopen it, and do not mark it ready. Refresh the body only if the change makes it wrong — a spec
-newer than the one it links counts: replace just its `## Spec` section — say in the report that you
-updated an existing PR, then skip straight to *Then name the PR on the item* below and do only that.
+reopen it, and do not mark it ready. Refresh the body only if the change makes it wrong — including
+a spec (read as *The spec* shows) that its `## Spec` section lacks or predates: rewrite just that
+section, with `gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -F body=@<file>` or
+`update_pull_request`. Say in the report that you updated an existing PR, then go to *Then name the
+PR on the item* below and do only that.
 
 Otherwise, open it. **Reconfirm the branch-base audit from §1 first** — one last line of defence,
 because commits and rebases have happened since:
@@ -161,10 +163,11 @@ git log --oneline "origin/$(git remote show origin | sed -n 's/.*HEAD branch: //
 ```
 Every commit listed must be one this PR is meant to ship. If an unexpected one appears, **stop and
 report** rather than opening the PR — a PR carrying another item's commits attaches that work to this
-one on every board. Then open it:
+one on every board. Then write the body to a file — spec included (*The spec*, below), since a
+`--body "…"` would run its backticks — and open it:
 
 ```sh
-gh pr create --draft --base <default-branch> --title "<title>" --body "<body>"
+gh pr create --draft --base <default-branch> --title "<title>" --body-file <scratch>/pr-body.md
 ```
 - **Title:** clear and specific — mirror the commit subject or summarise the branch's changes.
 - **Body (British English):**
@@ -189,7 +192,8 @@ gh pr create --draft --base <default-branch> --title "<title>" --body "<body>"
 - **The repo's PR template wins on layout**: fill its headings and add `## Spec` as one more,
   never in place of one.
 
-**The spec**, when §7 resolved an item. Read the item's comments (`issue_read` `get_comments`, or
+**The spec.** With no item (§7), the section is one line under `## Spec`: `No spec: this pull
+request has no roadmap item.` Otherwise read the item's comments (`issue_read` `get_comments`, or
 this); *Then name the PR* reuses the read:
 
 ```sh
@@ -217,13 +221,14 @@ From <spec comment URL>
 **Assumptions** <copied>
 ```
 
-- Copy those four headings word for word, skipping any the spec lacks; the link reaches the rest.
+- Copy *Intent*, *Not doing* and *Assumptions* word for word, skipping any the spec lacks; the link
+  reaches the rest. *Behaviour* becomes one task-list line per criterion, keeping its number and
+  text (an S spec's one line is one criterion).
 - **Evidence is what exists at this head**, not the spec's Proof plan: a passing committed test
-  (name and file), a committed screenshot or mockup, a UI journey or command you ran. Tick only
-  beside evidence.
-- Else one line in its place: `No spec was written for this item.`; with no item, `No spec: this
-  pull request has no roadmap item.`; comments unreadable, `Spec not copied: the item's comments
-  could not be read.`, said in the report too.
+  (name and file), a committed screenshot or mockup, or a UI journey or command run at this head.
+  Tick only beside evidence.
+- No spec comment → one line under `## Spec`: `No spec was written for this item.` Comments
+  unreadable → `Spec not copied: the item's comments could not be read.`, said in the report too.
 
 **Then name the PR on the item**, when §7 resolved one. Post one short comment on the item's issue,
 in exactly this shape, with the PR's full URL and its title:
@@ -279,11 +284,11 @@ draft PR — never skip the review silently.
 Tell the user: the branch (and whether it was newly created); the commit subject; push status; the
 **draft PR URL**, noting it's a **draft awaiting review** — `/review-loop` marks it ready only in an
 opted-in repo, on a cloud session, and the merge is always the owner's; the lint outcome (ran and
-passed / no linter found); the docs outcome (updated / already up to date); the spec (copied, with how many criteria lack
-evidence, or which one-line reason replaced it); **which item the PR
+passed / no linter found); the docs outcome (updated / already up to date); the spec (copied, with
+how many criteria lack evidence, or which one-line reason replaced it); **which item the PR
 references**, or that it references none and why; the *Draft pull request* comment, one of: its URL
 (posted now), the URL of the earlier comment you found carrying this PR's URL, or that you printed
 it for the user to post; and what happened next — `/review-loop` run (with its verdict), already
 run, left to the calling skill, or not installed. Do not ask whether to watch the PR — nothing this
-skill did triggers a check — and do not ask whether to push or ship anything further: §9 has
-already settled what runs next.
+skill did triggers a check — and do not ask whether to push or ship anything further: §9 has already
+settled what runs next.

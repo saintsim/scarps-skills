@@ -207,13 +207,15 @@ Fix-introduced collateral is the number-one cause of extra rounds, so before sen
    Note the pushed head, and tell the reviewer in the next step that its re-review is against a
    pushed commit rather than a working tree.
 5. **Update the PR's `## Spec` checklist**, if it has one: each criterion the pushed head now
-   proves gets its evidence in place of `no evidence yet`, and a tick. Change nothing else — the
-   owner may have edited the body:
+   proves gets its evidence in place of `no evidence yet`, and a tick; evidence the round renamed
+   or removed is corrected, or the line goes back to unticked `no evidence yet`. Change nothing
+   else — the owner may have edited the body. REST on every surface (`pull_request_read` `get` and
+   `update_pull_request` without `gh`):
    ```sh
-   gh pr view <n> --json body --jq .body > <scratch>/body.md
-   gh pr edit <n> --body-file <scratch>/body.md   # cloud: gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -F body=@<scratch>/body.md
+   gh api repos/<owner>/<repo>/pulls/<n> --jq .body > <scratch>/body.md
+   gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -F body=@<scratch>/body.md
    ```
-   If the write fails, print the changed lines in the round's report.
+   If the read or the write fails, print the changed lines in the round's report.
 
 ### Each round — same Fable sub-agent re-reviews
 
@@ -542,7 +544,7 @@ When the loop converges (or hits the safety cap), report:
 7. **Build/tests** — final status, and anything that could not be executed in this environment.
 8. **Pushed** — the commit per round, the final head, and the **PR URL**, saying whether the
    PR already existed or `/ship-now` opened it at the end (*When the loop ends*).
-   **Every spec criterion still `no evidence yet`** at the clean verdict, by number and text.
+   **Every spec criterion still `no evidence yet`** at the end of the loop, by number and text.
 9. **Ready for review** — skipped, saying why: a Mac, an environment §2 could not place, or the
    surface could not be measured; else the opt-in script's answer, and then one of: left a draft
    (not opted in, an unrecognised `verify:` value, no default branch, or no `ready_for_review`
