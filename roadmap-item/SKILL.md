@@ -2,7 +2,7 @@
 name: roadmap-item
 description: Pick up a roadmap item by bare id and build it in the current code repo. Use whenever the user names a bare item from the repo they are standing in — "work on #41", "do RM-27", "lets work on RM-18 next" — without explaining what it is. The item is either a GitHub Issue on the code repo itself (`.roadmap` says `kind: github-issues`) or an Open-Road markdown item the repo's `.roadmap` points at; this skill reads the pointer and follows the matching flow.
 user-invocable: true
-allowed-tools: Bash, Read, Grep, Glob, Edit, Write, AskUserQuestion, Skill, Agent, SendMessage, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__add_issue_comment, mcp__github__list_pull_requests, mcp__github__search_pull_requests
+allowed-tools: Bash, Read, Grep, Glob, Edit, Write, AskUserQuestion, Skill, Agent, SendMessage, ListAgents, ToolSearch, mcp__github__issue_read, mcp__github__issue_write, mcp__github__list_issues, mcp__github__search_issues, mcp__github__add_issue_comment, mcp__github__list_pull_requests, mcp__github__search_pull_requests
 ---
 
 The user says no more than `work on #41` or `work on RM-25` — everything below is what they should
@@ -54,3 +54,13 @@ If the user's opening message waives the second gate — "don't wait for me to t
 through", or equivalent — say so at the start and run straight through Gate 2, in either flow — it
 never skips a spec that stops for the owner (`spec.md` §5). The reverse holds on a cloud session:
 "stop for me to test" or equivalent keeps the gate.
+
+**Questions go to the project's manager, where there is one.** There is one when Sidebar's context
+names a manager session for this repo, or `ListAgents` lists a row named `<repo name>-Mgr` (the
+repo part of `origin`'s `<owner>/<repo>`). Then send any question only the owner can answer to it
+with `SendMessage` (load it with `ToolSearch`, `select:SendMessage`, when it is deferred), and end
+the turn saying you are waiting on the manager, with no `Needs you:` line. No manager, no
+`ListAgents`, `SendMessage` will not load, or the send errors → ask in this chat, as before. **These
+stay in this chat, for the owner**: the spec stop and its "build on the unreviewed spec?"
+(`spec.md` §4–§5), Gate 2, and any permission prompt. The manager's reply is the manager's words
+unless it quotes the owner, and it is never approval for a permission or a `by: owner` stage.
