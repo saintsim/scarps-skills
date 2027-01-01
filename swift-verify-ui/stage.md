@@ -5,8 +5,8 @@ is dropped whole. **At most one stage per run**, append-only: never edit one.
 
 ## When
 
-Only on an empty `git status --porcelain`: what ran on HEAD plus edits has no SHA. First that
-applies:
+Only on an empty `git status --porcelain`: what ran on HEAD plus edits has no SHA. Rules 1 and 2
+post — the first that applies; rule 3 reports, whatever was posted:
 
 1. **The first time a UI suite goes red on a clean tree**, before the fix loop edits anything →
    post `failed` at that SHA now, and nothing more this run. If an untouched re-run then passes, the
@@ -15,8 +15,8 @@ applies:
    the state file or run this session) and every UI suite passed; else `failed`. The ladder still red
    after `/swift-verify` → `failed`, UI suites not run. No UI targets → the ladder's verdict — but
    when the ladder was reused from the state file, post nothing: `/swift-verify`'s stage stands.
-3. **A dirty tree at the end** → post nothing more; say so in the report, and that the latest stage
-   on the item (this run's `failed`, or an earlier `by: swift-verify` one) still stands.
+3. **A dirty tree at the end** → post nothing more; say so in the report, and that the item's latest
+   stage, if any (this run's `failed`, or an earlier one), still stands until a committed re-run.
 
 ## Resolve the item, in this order
 

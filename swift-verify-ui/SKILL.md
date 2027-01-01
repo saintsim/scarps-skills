@@ -35,14 +35,14 @@ git rev-parse HEAD
 fingerprint.
 
 - **Usable →** say so ("`/swift-verify` covered lint, build and the unit tests on this tree — running
-  the UI suites only"), reuse its scheme and destination, and go to the UI-target check below. The test bundles are
-  already built, so `test-without-building` is valid.
+  the UI suites only"), reuse its scheme and destination, and go to the UI-target check below. The
+  test bundles are already built, so `test-without-building` is valid.
 - **Missing, stale, or incomplete →** run the full ladder first: invoke the **`/swift-verify`** skill,
-  forwarding the user's own overrides, and **tell it — in the args and in words — not to post its §6
-  stage on this run**: this skill posts the run's one stage. Let it finish, then continue below. Not
+  with args carrying only the user's own overrides, and **when its §6 comes, post nothing** — this
+  skill posts the run's one stage. Let it finish, then continue below. Not
   installed → follow its ladder yourself: lint, `build`, `build-for-testing`, unit tests. Say which
   happened; never imply a stage ran that didn't. **The ladder still red → run no UI suites**; do
-  steps 5 and 6.
+  steps 5 and 6, and stop.
 
 Whichever path you took, you now need the **UI targets** and the destination in hand (from the state
 file, or discovered as `/swift-verify` describes: targets whose name ends in `UITests`, or that build
