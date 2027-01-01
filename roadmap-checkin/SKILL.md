@@ -95,7 +95,7 @@ env | grep -i 'remote.control' || true          # a URL or id here, or nothing
 ```
 
 Write it only when Remote Control is on for this session: a URL if one is there, else
-`remote_control: enabled`. **Never ask the user to paste the URL**, and omit the key entirely
+`remote_control: enabled`. **Never ask the user to paste the URL**, and omit the key
 when `/rc` is off.
 
 Timestamp UTC ISO 8601 to the minute (`date -u +%Y-%m-%dT%H:%MZ`). Marker, yaml fence and keys
@@ -171,10 +171,10 @@ by: owner
 sha: 4f2a9c1
 ```
 
-Tested on the Mac: good.
+Tested: good.
 ````
 
-Add `session` from §3 if established. Post per *GitHub access*; no other stage.
+Add §3's `session` if established, and post per *GitHub access*. This skill posts no other stage.
 
 ## Report
 
