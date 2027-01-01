@@ -56,10 +56,11 @@ origin/<default-branch>:<path>`, `git grep <pattern> origin/<default-branch>`, `
 origin/<default-branch> --since=<createdAt> -- <path>`, and `git log -S'<string>'
 origin/<default-branch>` to find when a line changed. For superseding work, search what closed since
 the finding was filed: `gh search issues --repo <owner>/<repo> --closed '>=<date>' --limit 200` and
-`gh pr list --state merged --search 'merged:>=<date>' --limit 200` (REST:
-`is:issue+closed:>=<date>`, `is:pr+is:merged+merged:>=<date>`). Where neither search runs, the
-evidence says so: *superseded* has not been ruled out. Judge the defect the finding describes, not its literal lines: if the
-lines survive but the harm is covered elsewhere, say so in the evidence and let the owner weigh it.
+`gh pr list --state merged --search 'merged:>=<date>' --limit 200` (REST qualifiers, on §1's
+search path: `is:issue+closed:>=<date>`, `is:pr+is:merged+merged:>=<date>`). Where neither search
+runs, the evidence says so: *superseded* has not been ruled out. Judge the defect the finding
+describes, not its literal lines: if the lines survive but the harm is covered elsewhere, say so in
+the evidence and let the owner weigh it.
 
 Give **exactly one** verdict:
 
@@ -135,8 +136,8 @@ Checked at `<sha>` (`origin/<default-branch>`).
 ```
 
 Date and SHA are measured, never copied. The decision reads `promoted, intent:<value>`,
-`kept deferred` or `closed as not planned`. Post it with `gh issue comment <N> --body-file <file>`, else
-the REST or MCP comment call; none works → print it and ask the owner to post it.
+`kept deferred` or `closed as not planned`. Post it with `gh issue comment <N> --body-file <file>`,
+else the REST or MCP comment call; none works → print it and ask the owner to post it.
 
 ## Report
 
