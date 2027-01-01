@@ -57,7 +57,7 @@ or push**: those questions have one answer, and asking only parks the session.
 
 ## The start and spec comments are a contract shared with other repos
 
-The shapes a skill here writes are parsed elsewhere, and a change touches all three:
+The shapes a skill here writes are parsed elsewhere, and a change touches every repo in the table:
 
 | Where | Repo | Role |
 | --- | --- | --- |

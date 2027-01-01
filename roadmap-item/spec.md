@@ -225,8 +225,10 @@ shape, naming the spec they answered. Neither verdict is ever inferred, and a re
 them:
 
 - **"go", "approved", "build it" or equivalent, with nothing to change → `verdict: approved`.** The
-  defaults stand, and the build starts. On an **L**, "go" without a word about the split means build
-  the item whole, as the owner's call; say so in the paragraph.
+  defaults stand, and the build starts. On an **L**, whose only default is the split, a bare "go"
+  is agreement to the split and follows the split bullet below; building the item whole needs the
+  owner to say so in as many words, and the paragraph of that `approved` quotes them — the build
+  then follows the item itself, since the L spec describes only the split.
 - **Anything that changes the spec → `verdict: answered`** — answers to its questions, or a change
   ("make the chip blue"). Post `answered` naming the spec they answered, fold their words into a revised spec (`questions:` re-counted), post it as a new
   comment, and run §4 on it. Then decide again by the four rules above: a visible change, a high
@@ -237,9 +239,11 @@ them:
   sequence is then: `answered` on the old spec → the revised spec → the reviewer's stage →
   `approved` on the revised spec.
 - **Agreement to an L's split → `verdict: answered`** on the L spec; then raise each part with
-  `/roadmap-new`, naming #<N> in each, and build none of them. Leave #<N> open and say in one line that it is now covered
-  by the new items, for the owner to close or keep with `/roadmap-edit`. A revised spec is not
-  needed: the item will not be built as it stands.
+  `/roadmap-new`, naming #<N> in each, and build none of them. If `/roadmap-new` is not installed,
+  print each part's title and body and ask the owner to raise them. Leave #<N> open and say in one
+  line that it is now covered by the new items, for the owner to close or keep with `/roadmap-edit`.
+  A revised spec is not needed: the item will not be built as it stands, so it reads *spec
+  drafting* on the board until the owner closes it.
 
 ````markdown
 <!-- sidebar:stage -->
@@ -256,7 +260,8 @@ session: 9f2c1e04-7a3b-4d51-8c6e-2b0f4a7d9e13
 The owner said "go" in the session; the defaults to its questions stand.
 ````
 
-Post it the same way as the spec (§3), with the same fallback.
+Its `session` follows the spec's rule (§3). Post it the same way as the spec, with the same
+fallback.
 
 **Otherwise build at once.** A spec with no questions, nothing visible, a tier below high and a size
 below L does not wait: the owner reads it on the pull request. Return to `issues.md` §5 and build
@@ -285,17 +290,20 @@ size** — an owner's call, made as an edit to this file, never by a session on 
 ## 7. Resuming — where the spec got to
 
 A resume (`issues.md`, *Resuming*) reads the newest spec comment and every `spec` stage naming it,
-and the branch. **Gate 1 runs on a resume only when the item's branch carries no commit beyond a
-mockup** — an item already being built when this step arrived, or built before its spec, is not
-sent back to write one. Otherwise, by what it finds:
+and the branch. **Whenever a spec exists, the table governs**, whatever the branch carries — a
+revised spec posted mid-build (§5) that stops for the owner still stops. **With no spec, the branch
+decides**: an item already being built when this step arrived, or built before its spec, is not
+sent back to write one.
 
 | Found | Do |
 | --- | --- |
-| no spec, no code | run this file from §1 |
+| no spec, no commit beyond a mockup | run this file from §1 |
+| no spec, code on the branch | write none: rejoin the build where `issues.md` *Resuming* says |
 | a spec and no stage, size M or L | run §4 on it — the review never finished |
 | a spec and no stage, size S | build (§5) |
 | `clean`, nothing in §5's four held | build |
 | `clean` with one of the four held, or `questions` | still waiting: stop as §5 says, unless the owner's words since approve or answer it |
 | `approved` | build |
-| `answered` and no newer spec | fold their answers into a revised spec (§5) |
+| `answered` and no newer spec, size M or S | fold their answers into a revised spec (§5) |
+| `answered` on an L whose split the owner agreed | raise any part not yet raised (§5) and build nothing |
 | a build stage or Delivered comment newer than the spec | the spec is retired: rejoin the build where `issues.md` *Resuming* says |

@@ -118,8 +118,8 @@ finding under *Questions* with your default, and finish.
    one the stage names.
 2. **Post the `spec` stage**, naming that spec by its comment id. The verdict is **`questions`** when
    the final spec has `questions:` above 0, and **`clean`** otherwise. `round` is the number of
-   review rounds run. `by: fable`. `session` is the calling session's start-comment value, or left
-   out when there is none.
+   review rounds run. `by: fable`. `session` as the spec's own: the calling session's uuid on a Mac,
+   its start comment's `link` on a cloud session, or left out when there is none.
 
 ````markdown
 <!-- sidebar:stage -->
