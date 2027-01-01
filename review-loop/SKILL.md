@@ -1,8 +1,8 @@
 ---
 name: review-loop
-description: Loop an independent Fable sub-agent code review and fix cycle until Fable judges the changes clean and good to ship. Fable reviews only; you fix every finding; the same sub-agent re-reviews; repeat until clean. Each round first merges in the latest default branch if the branch is behind. Then the reviewed code goes on a draft PR without asking — pushed to the PR it was reviewed on, or shipped with /ship-now when there was none — and, only on a cloud session in a repo whose `.roadmap` opts in with a `verify` line set to `ready-for-review`, the PR is marked ready so its check runs, and a red check gets one bounded fix. Never merges. Findings too big to fix now are recorded — as a `deferred`-labelled issue where the project's roadmap is issues, else in its deferred-review log — never silently ignored.
+description: Loop an independent Fable sub-agent code review and fix cycle until Fable judges the changes clean and good to ship. Fable reviews only; you fix every finding; the same sub-agent re-reviews; repeat until clean. Each round first merges in the latest default branch if the branch is behind. Then the reviewed code goes on a draft PR without asking — pushed to the PR it was reviewed on, or shipped with /ship-now when there was none — and, only on a cloud session in a repo whose `.roadmap` opts in with a `verify` line set to `ready-for-review`, the PR is marked ready so its check runs, and a red check gets one bounded fix. Posts a `reviewed` stage comment on the PR's roadmap issue. Never merges. Findings too big to fix now are recorded — as a `deferred`-labelled issue where the project's roadmap is issues, else in its deferred-review log — never silently ignored.
 user-invocable: true
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash, Agent, SendMessage, Skill, mcp__github__update_pull_request, mcp__github__pull_request_read, mcp__github__actions_list, mcp__github__get_job_logs, mcp__claude-code-remote__subscribe_pr_activity, mcp__claude-code-remote__unsubscribe_pr_activity, mcp__claude-code-remote__send_later, mcp__claude-code-remote__delete_trigger
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash, Agent, SendMessage, Skill, mcp__github__add_issue_comment, mcp__github__issue_read, mcp__github__list_pull_requests, mcp__github__update_pull_request, mcp__github__pull_request_read, mcp__github__actions_list, mcp__github__get_job_logs, mcp__claude-code-remote__subscribe_pr_activity, mcp__claude-code-remote__unsubscribe_pr_activity, mcp__claude-code-remote__send_later, mcp__claude-code-remote__delete_trigger
 ---
 
 You are running an **iterative, independent code-review loop**: a **Fable sub-agent is the
@@ -304,7 +304,8 @@ question — never ask whether to ship.
 rounds already committed, if the change is on a PR, and report the state. Nor does it mark
 anything ready (*Ready for review*).
 
-Then, once the reviewed code is on the PR, **check for the opt-in below**. In a repo that has not
+Then, once the reviewed code is on the PR, **read `stage.md` beside this file and post the stage
+comment it gives**, then **check for the opt-in below**. In a repo that has not
 opted in, the loop is over and the PR stays a draft.
 
 ## Ready for review — only where the repo opts in to a check
@@ -361,9 +362,8 @@ Mark the PR ready **only when all of these hold**: the verdict was `CLEAN` or `C
 (never the safety cap), its nits are fixed, the change is on a PR, and nothing is uncommitted or
 unpushed (*When the loop ends*, rule 1).
 
-**The routes, tried in order until one succeeds.** `gh pr …` goes through GraphQL, which was
-refused from a cloud session with HTTP 403 (measured 2026-11-14 — the refusal itself names the
-`ccr/ready_for_review` and `ccr/convert_to_draft` routes), while `gh api` on REST paths answered:
+**The routes, tried in order until one succeeds.** `gh pr …` goes through GraphQL, which a cloud
+session refuses with HTTP 403, while `gh api` on REST paths answers:
 
 - **To ready:** `update_pull_request` with `draft: false`, where the GitHub MCP tools are loaded;
   else `gh api -X POST repos/<owner>/<repo>/pulls/<n>/ccr/ready_for_review`; else `gh pr ready <n>`.
@@ -373,8 +373,7 @@ refused from a cloud session with HTTP 403 (measured 2026-11-14 — the refusal 
 - **To read it:** `gh api repos/<owner>/<repo>/pulls/<n> --jq .draft` (REST — `gh pr view` was
   refused like `gh pr ready`), or `pull_request_read` with `get`.
 
-Only the refusal and the REST read were measured on 2026-11-14; the MCP call and the `ccr` routes
-actually changing a PR's state were **not**, so the read after every change is what proves it.
+Read it back after every change.
 **A change back to draft that fails** leaves a ready PR this section meant to withdraw: say so
 plainly in the report, with the PR's URL and why it should be a draft, and ask the owner to convert
 it — never report it as a draft when the read says otherwise.
@@ -399,8 +398,7 @@ This is the one place these skills watch a check, and only because the owner bui
 push `/ship-now` makes.
 
 **With `gh`**, start the watcher in this skill's directory, with `bash`, **as a background command
-whose timeout is above the bound** — 70 minutes (`4200000` ms) where the harness takes one, since
-its default for a background command was 30 minutes when read on 2026-11-14:
+whose timeout is above the bound** — 70 minutes (`4200000` ms) where the harness takes one:
 
 ```sh
 bash <this skill's directory>/watch-check.sh <owner>/<repo> <head-sha> <time-noted-in-step-3>
@@ -462,6 +460,8 @@ or `gh api repos/<owner>/<repo>/actions/runs/<run-id>/jobs` for the failed step 
     to draft, then mark ready again and wait once more, both exactly as above, with a fresh note of
     the time and head and a fresh 60-minute bound.
   - **`NEEDS_WORK`** → the attempt is spent.
+
+  Either way, post a second `reviewed` stage as `stage.md` says.
 - **The attempt is spent** — the reviewer would not pass the fix, or the re-run comes back
   `FAILURE`, `NO_RUN` or `ERROR` → **put the PR back to draft** and report: every run's URL, the
   failure in the log's own words, what the fix tried, and, if the reviewer did not pass it, that the
@@ -552,6 +552,7 @@ When the loop converges (or hits the safety cap), report:
    re-run; red and back to draft (not the code, or the one attempt spent); no run started, back to
    draft; still running past the bound, left ready; or triggered but unreadable — and the PR's final
    state; or could not be marked ready, and the owner was asked to tap it.
+10. **Stage** — each stage comment's URL, or why none was posted.
 
 Do not claim "clean" unless Fable actually said so — report faithfully, including any deferrals or a
 hit safety cap.

@@ -1,6 +1,6 @@
 ---
 name: swift-verify
-description: Verify a Swift/Xcode project locally — SwiftLint, build, build-for-testing, then the unit (non-UI) tests, fixing failures and re-running until they pass. Use after /teleport from a web session, or any time the ask is "lint, build and get the tests green" on a Swift app. Needs Xcode and a simulator, so it runs on a Mac. Discovers the scheme, test targets and simulator at run time — nothing project-specific is hardcoded. Does not run the UI tests (that is /swift-verify-ui) and does not commit, push or launch the app.
+description: Verify a Swift/Xcode project locally — SwiftLint, build, build-for-testing, then the unit (non-UI) tests, fixing failures and re-running until they pass. Use after /teleport from a web session, or any time the ask is "lint, build and get the tests green" on a Swift app. Needs Xcode and a simulator, so it runs on a Mac. Discovers the scheme, test targets and simulator at run time — nothing project-specific is hardcoded. Does not run the UI tests (that is /swift-verify-ui) and does not commit, push or launch the app. Posts a `verified` stage comment on the roadmap item.
 user-invocable: true
 allowed-tools: Bash, Read, Grep, Glob, Edit, AskUserQuestion
 ---
@@ -185,7 +185,12 @@ EOF
 Write it **only when the ladder actually got that far**, and record honestly what each stage did: the
 UI skill trusts it and skips the work.
 
-## 6. Report
+## 6. Post the stage on the item
+
+**Read `stage.md` beside this file, then post the stage comment it gives**, or say in the report why
+none was posted.
+
+## 7. Report
 
 Tell the user, briefly:
 
@@ -196,6 +201,7 @@ Tell the user, briefly:
   (code was wrong / test was wrong).
 - **Anything still red**, plainly, up front.
 - **What changed on disk**, since the user will review and commit it themselves.
+- **Stage** — its URL, or why none was posted.
 
 Then offer `/swift-verify-ui` if the project has UI targets — noting it will run only the UI suites,
 because this run is already recorded.

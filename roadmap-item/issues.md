@@ -16,8 +16,7 @@ re-explain each time.
   issue.**
 - **GitHub access:** the `mcp__github__*` tools where they are loaded, else `gh`
   (`gh issue view/list/comment/edit`, `gh api` for the rest). On a cloud session `gh issue …` and
-  `gh pr …` go through GraphQL and are refused with HTTP 403 (`gh issue list` measured 2026-12-03,
-  with no `mcp__github__*` tools loaded), while `gh api` on REST paths works: there, run each as its
+  `gh pr …` go through GraphQL and are refused with HTTP 403, while `gh api` on REST paths works: there, run each as its
   REST call on `repos/<owner>/<repo>/issues/<N>` (and its `/comments` and `/labels`) or `…/pulls`.
   If none of these works, **print the exact
   comment text and ask the user to post it** — never skip a comment silently.
@@ -63,7 +62,7 @@ stop; do not fall back to guessing a markdown file.
   several → ask.
 
 **An issue without the `roadmap` label is not a roadmap item.** Most repos' trackers hold ordinary
-bugs and feature requests that predate the roadmap — PackRight had 66 — and the board reads only
+bugs and feature requests that predate the roadmap, and the board reads only
 labelled issues. If the id you are given resolves to an unlabelled issue, say so and stop rather
 than picking it up: either it is not roadmap work, or it needs promoting first (`/roadmap-edit`,
 which adds the label).
@@ -118,11 +117,9 @@ Take the **first** of these that matches. The order is load-bearing:
    `CLAUDE_CODE_SESSION_ID`, or — when that is empty — the newest `*.jsonl` under
    `~/.claude/projects/` modified in the last minute, saying in the paragraph that it was inferred.
 2. **`CLAUDE_CODE_REMOTE` is `true`, or `CLAUDE_CODE_ENTRYPOINT` *starts with* `remote` →
-   `surface: web`, `host: claude.ai`.** *Starts with*, not equals: the entrypoint names the client,
-   and measured 2026-09-16 from the iPhone app it is `remote_mobile`. `remote_desktop` and
-   `remote_trigger` are others. The session id is `CLAUDE_CODE_REMOTE_SESSION_ID=cse_<id>` and the
-   URL is `https://claude.ai/code/session_<id>` with the same `<id>` — verified against a live
-   session. **Prefer the URL the harness supplied** in your system prompt (an attribution line
+   `surface: web`, `host: claude.ai`.** *Starts with*, not equals: `remote_mobile`, `remote_desktop` and
+   `remote_trigger` all count. The session id is `CLAUDE_CODE_REMOTE_SESSION_ID=cse_<id>` and the
+   URL is `https://claude.ai/code/session_<id>` with the same `<id>`. **Prefer the URL the harness supplied** in your system prompt (an attribution line
    naming `https://claude.ai/code/session_…`); only if absent, derive it by replacing `cse_` with
    `session_`, and say in the paragraph that the link was derived.
 3. **Neither → stop and ask**, naming what a good answer is: which machine this is, spelled as its
@@ -132,7 +129,7 @@ Take the **first** of these that matches. The order is load-bearing:
    Put the answer in the paragraph so the next session does not have to ask again.
 
 **`CLAUDE_CODE_SESSION_ID` identifies nothing on its own.** It is populated on cloud sessions as
-well as local ones (measured 2026-09-16), so a model reading it as the local branch's signature
+well as local ones, so a model reading it as the local branch's signature
 writes `surface: local` with `host: vm` and a link to a machine that does not exist.
 
 **If the uuid cannot be found on a Mac, do not post the comment at all.** The phone drops a start
@@ -179,14 +176,12 @@ and the keys **verbatim** — Sidebar parses them. `branch:` is omitted before t
 wearing the appearance of one. If the id cannot be established — the Mac uuid is not discoverable,
 or a cloud session carries no `CLAUDE_CODE_REMOTE_SESSION_ID` and the harness supplied no URL —
 post nothing, add the two labels, and say so. That applies to every start comment from this file,
-including a teleport's and any printed for the user; a spec (§4) is still posted, leaving `session`
+including a teleport's and any printed for the user; a spec (§4) or stage is still posted, leaving `session`
 out.
 
 **The heading names the machine, not the author.** `claude.ai` for a web session, the hostname for
 a local one — the same words the board uses, so the comment reads the same on a phone and on the
-issue page. GitHub itself cannot help here: it attributes every issue and comment to whoever's token
-posted, which is the owner's on both surfaces, so the issue page will say *saintsim* whatever
-machine did the work. This line and the `yaml` block below it are the only places the real answer
+issue page. GitHub credits every comment to the owner's token, whatever machine posted it. This line and the `yaml` block below it are the only places the real answer
 is ever written down.
 
 ````markdown
@@ -253,8 +248,7 @@ gh issue edit <N> --add-label in-progress,intent:now            # carried no int
 **Never name a label the issue does not carry.** `gh` resolves label names against the repo's own
 list, so naming one the repo never created is expected to fail the whole command — and then **both
 marks are lost together**: the comment posted, the labels not, which is the original complaint with
-extra steps. (Expected, not measured — treat it as the reason for the shape rather than as an
-observation.) Composing from what you read is correct either way. On the web it is safe by
+extra steps. Composing from what you read is correct either way. On the web it is safe by
 construction: `issue_write` takes the whole label list, so build it from the labels read and send
 that.
 
@@ -339,7 +333,8 @@ such. **After fixing a bug, revert the fix and re-run** — if the suite still p
 straight to §9 (*Touch points*); what this section would have reported goes in the final report
 instead.
 
-Commit on the branch, then **stop** and report: the **item** (number, alias, title, what it asked
+Commit on the branch, **read `stage.md` beside this file and post the `testing` stage it gives**,
+then **stop** and report: the **item** (number, alias, title, what it asked
 for) and **branch**; **what changed**, by file or area; **verification** — every command and its
 actual result, and anything you couldn't run; **how to try it**; **decisions and open points**; and
 **what happens next** — on their go-ahead `/ship-now` opens the draft PR, `/review-loop` then reviews
@@ -349,6 +344,8 @@ test" runs straight through next time.
 Do **not** run `/ship-now` or `/review-loop` yet — the evidence must describe the code that ships. If
 the user reports a problem, fix it on the same branch, re-verify, and hand back again — the gate
 repeats; the skill does not restart.
+
+**Read `stage.md` beside this file before you record the owner's verdict.**
 
 ## 9. On the go-ahead — ship, review, deliver
 
@@ -365,6 +362,9 @@ loop is clean, and nobody merges a draft. On a cloud session in a repo whose def
 `.roadmap` says `verify: ready-for-review`, `/review-loop` marks the PR ready after the final push,
 so the repo's check runs on reviewed code; everywhere else, a Mac included, it stays a draft. Either
 way **nothing here merges**.
+
+**After a go-ahead that tested it, read `stage.md` beside this file and post the owner's
+`verified` stage first.**
 
 1. **`/ship-now`** — re-lints, updates docs, commits, pushes and opens the **draft** PR. `/ship-now` §8
    owns the title (it mirrors the commit subject); do not impose one here, and never a hardcoded
@@ -481,8 +481,8 @@ the review-loop verdict; on a cloud session in an opted-in repo, that the PR was
 and what its check reported (or that it could not be marked ready and the owner was asked to) — on a
 Mac, that the check was skipped and the PR left a draft; on a run that skipped Gate 2, everything §8
 would have reported — above all **decisions and open points** and **how to try it** — since this
-report is the first time the owner sees the work; the start, spec, `spec` stage and Delivered
-comment URLs; anything deferred or out of scope; and that **the PR is a draft — or marked ready, on a cloud session in an
+report is the first time the owner sees the work; the start, spec, stage and Delivered comment
+URLs; anything deferred or out of scope; and that **the PR is a draft — or marked ready, on a cloud session in an
 opted-in repo — and the issue stays open until the owner merges it and runs `/roadmap-done`**. Then
 **name the item you would pick up next and why** — one line, from open issues whose dependencies are
 all closed as completed — and say plainly that **the owner applies `intent:next` themselves** (one
@@ -496,7 +496,7 @@ Work out where it got to — `git log`, `git status`, `gh pr list --head <branch
 Gate 2, reviewed but unshipped, or shipped with the Delivered comment outstanding. **A resume is a
 pick-up: post a new start comment (§2) with `branch:` set and the paragraph stating the real
 state**, and make sure `in-progress` is on. Never edit the earlier comment. **Read the spec comments
-and stages and act as `spec.md` §7 says.** Past Gate 2, pick up at the matching step of §9 — and a
+and stages and act as `spec.md` §7 says**; the latest build stage's `sha` says how far it got. Past Gate 2, pick up at the matching step of §9 — and a
 resume on a cloud session that finds the item waiting at Gate 2 goes on into §9 too, since that gate
 is not for the web (*Touch points*). Say in the report that the earlier session stopped for a local
 test that was never recorded as done.

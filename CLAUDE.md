@@ -56,20 +56,39 @@ draft PR (pushing, or running `/ship-now` when there is none) on every surface �
 session in an opted-in repo, marking it ready (*Conventions*). **Neither ever asks whether to ship
 or push**: those questions have one answer, and asking only parks the session.
 
-## The start and spec comments are a contract shared with other repos
+## The start, spec, stage and Delivered comments are a contract shared with other repos
 
 The shapes a skill here writes are parsed elsewhere, and a change touches every repo in the table:
 
 | Where | Repo | Role |
 | --- | --- | --- |
-| `sidebar/issues.py`, `docs/item-flow.md` | [saintsim/Sidebar](https://github.com/saintsim/Sidebar) | **the authority** — the reference parser, and the spec and stage shapes written down to copy |
+| `sidebar/issues.py`, `docs/item-flow.md` | [saintsim/Sidebar](https://github.com/saintsim/Sidebar) | **the authority** — the reference parser, and the spec, stage and Delivered shapes written down to copy |
 | `roadmap-item/issues.md`, `roadmap-checkin/SKILL.md` | here | write the **start** comment (`<!-- sidebar:start -->`) |
 | `roadmap-item/spec.md` | here | writes the **spec** comment and the owner's `spec` stage |
 | `plan-review/SKILL.md` (*Spec mode*) | here | writes the reviewer's `spec` stage and any revised spec |
-| `Parsing/`, `Model/Models.swift` | [saintsim/SidePocket](https://github.com/saintsim/SidePocket) | reads the start comment on the phone |
+| `roadmap-item/stage.md`, `review-loop/stage.md`, `swift-verify/stage.md`, `roadmap-checkin/SKILL.md` | here | write the build's **stage** comments (`<!-- sidebar:stage -->`) |
+| `roadmap-item/issues.md` | here | writes the **Delivered** comment (`<!-- sidebar:delivered -->`) |
+| `Parsing/`, `Model/Models.swift` | [saintsim/SidePocket](https://github.com/saintsim/SidePocket) | reads them on the phone |
 
 **Never change a shape in one of them alone.** The marker, the yaml fence and the key names are
 verbatim; the heading line and the paragraph under the block are prose and are not parsed.
+
+**The stage comment says where an item is between pick-up and Delivered** — append-only, one per
+stage, the latest winning, and always carrying the `sha` it was measured at, so a later push retires
+it without anyone posting *back to building*. Its writers, each at the moment the stage is reached:
+
+| `stage` | Written by | When |
+| --- | --- | --- |
+| `testing` | `/roadmap-item` | Gate 2, as it hands back for the owner to test — only when the gate actually runs: a Mac, or a cloud session asked to stop |
+| `reviewed` | `/review-loop` | once the reviewed code is on a PR whose item resolves — inside `/roadmap-item` or run by hand |
+| `verified`, `by: swift-verify` | `/swift-verify` | the end of a run, on a clean tree |
+| `verified`, `by: owner` | the session the owner tells — `/roadmap-item`, `/review-loop` or `/roadmap-checkin` | the owner saying they tested it and it is good (`clean`), or reporting a problem (`failed`) |
+
+**`by: owner` is written only on the owner's own words.** Verification is theirs, like intent — not
+a green build, a clean review, a skipped Gate 2, a green ready-for-review check or a passing
+`/swift-verify`. *Awaiting your verification* is never posted at all: the board derives it from the
+latest stage and its `sha`. Where a writer cannot resolve an issue, it says so in its report and
+posts nothing.
 
 **A spec is append-only, and `approved` / `answered` are written only on the owner's own words.**
 
