@@ -1,0 +1,14 @@
+# Word baseline for skill files over check-length.sh's budget: path<TAB>words.
+# A figure only ever goes down. ./check-length.sh --update lowers it after a cut;
+# raising one, or adding a file, is a review finding and fails the check.
+plan-review/SKILL.md	2735
+project-manager/SKILL.md	1505
+review-loop/SKILL.md	6342
+roadmap-checkin/SKILL.md	2307
+roadmap-done/SKILL.md	1773
+roadmap-item/after-go-ahead.md	1675
+roadmap-item/issues.md	5716
+roadmap-item/markdown.md	2271
+roadmap-new/SKILL.md	1750
+ship-now/SKILL.md	2995
+swift-verify/SKILL.md	1662
