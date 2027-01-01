@@ -228,7 +228,8 @@ From <spec comment URL>
   (name and file), a committed screenshot or mockup, or a UI journey or command run at this head.
   Tick only beside evidence.
 - No spec comment → one line under `## Spec`: `No spec was written for this item.` Comments
-  unreadable → under `## Spec`, `Spec not copied: the item's comments could not be read.`, said in the report too.
+  unreadable → under `## Spec`, `Spec not copied: the item's comments could not be read.`, said
+  in the report too.
 
 **Then name the PR on the item**, when §7 resolved one. Post one short comment on the item's issue,
 in exactly this shape, with the PR's full URL and its title:
