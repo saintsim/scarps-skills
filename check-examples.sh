@@ -12,6 +12,7 @@
 # inline in prose is not an example and is skipped. A line that starts like a marker but is not
 # the marker line of a checked example — a typo, no fence, a blockquote, text after the marker —
 # fails, as does a fence holding two markers: either would otherwise go unchecked without a word.
+# That includes an untracked scratch file, a spec draft say, left in the checkout: move it out.
 #
 # The parsers come from a Sidebar checkout's origin/main, exported with `git archive` — never its
 # working tree, which may hold someone's half-finished change. The checkout is --sidebar DIR, else
@@ -118,10 +119,14 @@ if missing:
     cannot_run(f"Sidebar's sidebar/issues.py has no {', '.join(missing)} — its parsers changed")
 
 FENCE = re.compile(r"^(?P<indent> *)(?P<run>`{3,}|~{3,})(?P<info>.*)$")
-# Anything that opens like a marker, whatever its spelling, after any blockquote or indent.
-MARKER_LIKE = re.compile(r"^[\s>]*<!--\s*sidebar", re.I)
+# Anything like a marker, whatever its spelling and wherever on the line, once inline code spans
+# (a marker quoted in prose) are taken out — Sidebar finds its markers by substring.
+MARKER_LIKE = re.compile(r"<!--\s*sidebar", re.I)
+CODE_SPAN = re.compile(r"(`+).*?\1")
 PR_LINE = re.compile(r"\*\*Pull request:\*\*\s+(?P<url>https://github\.com/[\w.-]+/[\w.-]+/pull/\d+)")
-SPEC_STAGE = re.compile(r"^\s*stage:\s*spec\s*(#.*)?$", re.M)
+# Only names a failure; the parsers themselves decide what reads. Quoted or capitalised, as Sidebar
+# reads it.
+SPEC_STAGE = re.compile(r"""^\s*stage:\s*["']?spec["']?\s*(#.*)?$""", re.M | re.I)
 # Sidebar's own order for a comment carrying two markers (issues._marker_kind).
 MARKERS = [issues.START_MARKER, issues.STAGE_MARKER, issues.DELIVERED_MARKER, issues.SPEC_MARKER]
 CONTEXT = dict(
@@ -174,10 +179,14 @@ def parse(body):
     if marker == issues.SPEC_MARKER:
         return "spec", None if issues.parse_spec_comment(body, **CONTEXT) else "dropped by parse_spec_comment"
     if marker == issues.STAGE_MARKER:
-        # Routed by what the block says, so a broken spec stage is named for the parser it needed.
+        if issues.parse_spec_stage(body, **CONTEXT):
+            return "spec stage", None
+        if issues.parse_stage_comment(body, **CONTEXT):
+            return "stage", None
+        # Both dropped it: name the failure for the parser the block was written for.
         if SPEC_STAGE.search(body):
-            return "spec stage", None if issues.parse_spec_stage(body, **CONTEXT) else "dropped by parse_spec_stage"
-        return "stage", None if issues.parse_stage_comment(body, **CONTEXT) else "dropped by parse_stage_comment"
+            return "spec stage", "dropped by parse_spec_stage"
+        return "stage", "dropped by parse_stage_comment"
     delivered = issues.parse_delivered_comment(body, **CONTEXT)
     if not delivered:
         return "delivered", "dropped by parse_delivered_comment"
@@ -199,16 +208,20 @@ def check(lines):
             continue
         try:
             kind, reason = parse(body)
+        except TypeError as error:  # a parser's signature changed: drift in Sidebar, not the example
+            cannot_run(f"a Sidebar parser no longer takes the arguments this script passes: {error}")
         except Exception as error:  # a parser crashing on an example is that example failing
             kind, reason = "example", f"the parser raised {error!r}"
         yield reason is None, at[0], kind, reason
     for number, line in enumerate(lines, 1):
-        if number not in checked and MARKER_LIKE.match(line):
+        if number not in checked and MARKER_LIKE.search(CODE_SPAN.sub("", line)):
             yield False, number, "marker", "a marker-like line that is not the marker line of a fenced example"
 
 
 paths = sorted({p for p in listing.read_text(encoding="utf-8").split("\0") if p})
-checked = failed = 0
+# Gathered first and printed at the end, so a run that stops as cannot-run part way prints no "ok"
+# lines that would read as a partial pass.
+report, failed = [], 0
 for rel in paths:
     path = repo / rel
     if not path.is_file():  # tracked but deleted in this working tree: nothing left to ship
@@ -218,13 +231,11 @@ for rel in paths:
     except (OSError, UnicodeDecodeError) as error:
         cannot_run(f"could not read {rel}: {error}")
     for ok, line, kind, reason in check(lines):
-        checked += 1
-        if ok:
-            print(f"ok    {rel}:{line}  {kind}")
-        else:
-            failed += 1
-            print(f"FAIL  {rel}:{line}  {kind} — {reason}")
+        failed += not ok
+        report.append(f"ok    {rel}:{line}  {kind}" if ok else f"FAIL  {rel}:{line}  {kind} — {reason}")
 
+checked = len(report)
+print("\n".join(report))
 print()
 if not checked:
     print("No marked examples found — the search itself is broken, or the markers moved.")
