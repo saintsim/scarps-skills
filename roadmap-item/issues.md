@@ -514,7 +514,7 @@ Gate 2, reviewed but unshipped, or shipped with the Delivered comment outstandin
 pick-up: post a new start comment (§2) with `branch:` set and the paragraph stating the real state**,
 and make sure `in-progress` is on. Never edit the earlier comment. **Read the spec comments and
 their `spec` stages, and act on them as `spec.md` §7 says** — a spec waiting on the owner still
-waits, and Gate 1 runs only when the branch carries no commit beyond a mockup. Past Gate 2,
+waits, and with no spec Gate 1 runs only when the branch carries no commit beyond a mockup. Past Gate 2,
 pick up at the matching step of §9 — and a resume on a cloud session that finds the item waiting at Gate 2 goes
 on into §9 too, since that gate is not for the web (*Touch points*). Say in the report that the
 earlier session stopped for a local test that was never recorded as done.

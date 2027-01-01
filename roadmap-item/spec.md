@@ -238,7 +238,8 @@ them:
   `by: owner`, naming the revised spec and quoting their words in the paragraph, and build. The
   sequence is then: `answered` on the old spec → the revised spec → the reviewer's stage →
   `approved` on the revised spec.
-- **Agreement to an L's split → `verdict: answered`** on the L spec; then raise each part with
+- **Agreement to an L's split → `verdict: answered`** on the L spec, its paragraph quoting their
+  agreement to the split (a resume tells this case apart by it); then raise each part with
   `/roadmap-new`, naming #<N> in each, and build none of them. If `/roadmap-new` is not installed,
   print each part's title and body and ask the owner to raise them. Leave #<N> open and say in one
   line that it is now covered by the new items, for the owner to close or keep with `/roadmap-edit`.
