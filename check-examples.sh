@@ -2,14 +2,16 @@
 # Feed every marked example in the skills to Sidebar's own parsers, so an edit to an example that
 # Sidebar would drop is caught here rather than on the board.
 #
-# An example is a fenced block with a line of its own reading one of the four markers:
+# An example is a fenced block (``` or ~~~) with a line of its own reading one of the four markers:
 #   <!-- sidebar:start -->      → parse_start_comment
 #   <!-- sidebar:stage -->      → parse_spec_stage when it says `stage: spec`, else parse_stage_comment
 #   <!-- sidebar:spec -->       → parse_spec_comment
-#   <!-- sidebar:delivered -->  → parse_delivered_comment, which must also read the branch, and the
+#   <!-- sidebar:delivered -->  → parse_delivered_comment, which must also read a branch, and the
 #                                 PR when the `**Pull request:**` line names a real one
-# Every tracked .md in this repo is searched, the README included. A marker quoted inline in prose
-# is not an example and is skipped.
+# Every .md in this checkout is searched — tracked or new, the README included. A marker quoted
+# inline in prose is not an example and is skipped. A line that starts like a marker but is not
+# the marker line of a checked example — a typo, no fence, a blockquote, text after the marker —
+# fails, as does a fence holding two markers: either would otherwise go unchecked without a word.
 #
 # The parsers come from a Sidebar checkout's origin/main, exported with `git archive` — never its
 # working tree, which may hold someone's half-finished change. The checkout is --sidebar DIR, else
@@ -17,14 +19,22 @@
 # --no-fetch; a failed fetch warns and uses the origin/main it already has.
 #
 # Sidebar is private, and its parser needs Python 3.11 or later (datetime.UTC). Where either is
-# missing — a cloud session, typically, which has no Sidebar checkout — the check does not run,
-# says so, and exits 2. Nothing is verified then: it is a skipped check, never a passing one.
+# missing — a cloud session, typically, which has no Sidebar checkout — or Sidebar's parsers are not
+# the ones this script calls, the check does not run, says so, and exits 2. Nothing is verified
+# then: it is a skipped check, never a passing one.
 #
 # Usage: ./check-examples.sh [--sidebar DIR] [--no-fetch]
 # Exit: 0 every example parses, 1 one or more do not (or none were found), 2 the check could not run.
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Follow symlinks to the script itself, so a link to it elsewhere still finds this checkout.
+src="${BASH_SOURCE[0]}"
+while [ -L "${src}" ]; do
+  dir="$(cd -P "$(dirname "${src}")" && pwd)"
+  src="$(readlink "${src}")"
+  case "${src}" in /*) ;; *) src="${dir}/${src}" ;; esac
+done
+REPO_DIR="$(cd -P "$(dirname "${src}")" && pwd)"
 sidebar_dir="${SIDEBAR_DIR:-}"
 fetch=yes
 
@@ -36,29 +46,30 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --sidebar) [ $# -ge 2 ] || die "--sidebar needs a directory"; sidebar_dir="$2"; shift 2 ;;
     --no-fetch) fetch=no; shift ;;
-    -h|--help) sed -n '2,/^set -euo/{/^set -euo/d;s/^# \{0,1\}//;p;}' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,/^set -euo/{/^set -euo/d;s/^# \{0,1\}//;p;}' "${src}"; exit 0 ;;
     *) die "unknown argument: $1 (try --help)" ;;
   esac
 done
 
+common="$(git -C "${REPO_DIR}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
+  || skip "${REPO_DIR} is not a git checkout"
+
 # Beside the main checkout rather than beside REPO_DIR: run from a worktree under
 # .claude/worktrees/, REPO_DIR's parent is not where the owner's clones live.
-if [ -z "${sidebar_dir}" ]; then
-  common="$(git -C "${REPO_DIR}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
-    || die "${REPO_DIR} is not a git checkout"
-  sidebar_dir="$(dirname "$(dirname "${common}")")/Sidebar"
-fi
+[ -n "${sidebar_dir}" ] || sidebar_dir="$(dirname "$(dirname "${common}")")/Sidebar"
 git -C "${sidebar_dir}" rev-parse --git-dir >/dev/null 2>&1 \
   || skip "no Sidebar checkout at ${sidebar_dir} — Sidebar is private, so a cloud session has none; name one with --sidebar DIR or \$SIDEBAR_DIR"
 
-if [ "${fetch}" = yes ] && ! git -C "${sidebar_dir}" fetch --quiet origin main 2>/dev/null; then
+# No terminal prompt: a fetch needing credentials fails at once into the warning instead of hanging.
+if [ "${fetch}" = yes ] && ! GIT_TERMINAL_PROMPT=0 git -C "${sidebar_dir}" fetch --quiet origin main 2>/dev/null; then
   echo "warning: could not fetch ${sidebar_dir}; using the origin/main it already has" >&2
 fi
 sha="$(git -C "${sidebar_dir}" rev-parse --short origin/main 2>/dev/null)" \
   || skip "${sidebar_dir} has no origin/main"
 
+# Newest first; the plain python3 last, since on a Mac it is often the system's 3.9.
 python=""
-for candidate in python3.13 python3.12 python3.11 python3; do
+for candidate in $(for minor in $(seq 20 -1 11); do echo "python3.${minor}"; done) python3; do
   if command -v "${candidate}" >/dev/null 2>&1 \
     && "${candidate}" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
     python="${candidate}"; break
@@ -66,10 +77,12 @@ for candidate in python3.13 python3.12 python3.11 python3; do
 done
 [ -n "${python}" ] || skip "no Python 3.11 or later on PATH — Sidebar's parser needs datetime.UTC"
 
-tmp="$(mktemp -d)"
+tmp="$(mktemp -d)" || skip "could not make a temporary directory"
 trap 'rm -rf "${tmp}"' EXIT
 git -C "${sidebar_dir}" archive origin/main sidebar | tar -x -C "${tmp}" \
   || skip "could not export sidebar/ from ${sidebar_dir} origin/main"
+git -C "${REPO_DIR}" ls-files -z --cached --others --exclude-standard '*.md' >"${tmp}/files" \
+  || skip "could not list the .md files in ${REPO_DIR}"
 
 echo "Checking the examples against Sidebar origin/main ${sha} (${sidebar_dir})"
 echo
@@ -77,7 +90,6 @@ echo
 # The script itself arrives on stdin, so the file list goes through a file. -I keeps the
 # interpreter from importing anything out of the current directory; the exported package is put on
 # the path explicitly instead.
-git -C "${REPO_DIR}" ls-files -z '*.md' >"${tmp}/files"
 "${python}" -I - "${tmp}" "${REPO_DIR}" "${tmp}/files" <<'PY'
 import re
 import sys
@@ -85,10 +97,31 @@ from pathlib import Path
 
 sidebar, repo, listing = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
 sys.path.insert(0, sidebar)
-from sidebar import issues  # noqa: E402
 
-FENCE = re.compile(r"^(?P<indent> *)(?P<ticks>`{3,})(?P<info>[^`]*)$")
+
+def cannot_run(reason):
+    """Exit 2 — a skip, not a failure: nothing about the examples was learnt."""
+    print(f"error: {reason}", file=sys.stderr)
+    print("The examples were NOT checked.", file=sys.stderr)
+    sys.exit(2)
+
+
+PARSERS = ("parse_start_comment", "parse_stage_comment", "parse_spec_stage",
+           "parse_spec_comment", "parse_delivered_comment")
+try:
+    from sidebar import issues
+except Exception as error:  # an import that fails at all means nothing below can be trusted
+    cannot_run(f"could not import Sidebar's sidebar/issues.py: {error!r}")
+# A renamed parser is drift in Sidebar, not a broken example, so it is a skip and says which.
+missing = [name for name in PARSERS if not callable(getattr(issues, name, None))]
+if missing:
+    cannot_run(f"Sidebar's sidebar/issues.py has no {', '.join(missing)} — its parsers changed")
+
+FENCE = re.compile(r"^(?P<indent> *)(?P<run>`{3,}|~{3,})(?P<info>.*)$")
+# Anything that opens like a marker, whatever its spelling, after any blockquote or indent.
+MARKER_LIKE = re.compile(r"^[\s>]*<!--\s*sidebar", re.I)
 PR_LINE = re.compile(r"\*\*Pull request:\*\*\s+(?P<url>https://github\.com/[\w.-]+/[\w.-]+/pull/\d+)")
+SPEC_STAGE = re.compile(r"^\s*stage:\s*spec\s*(#.*)?$", re.M)
 # Sidebar's own order for a comment carrying two markers (issues._marker_kind).
 MARKERS = [issues.START_MARKER, issues.STAGE_MARKER, issues.DELIVERED_MARKER, issues.SPEC_MARKER]
 CONTEXT = dict(
@@ -100,36 +133,39 @@ CONTEXT = dict(
 )
 
 
-def examples(text):
-    """Yield (the marker's line number, body) for each fenced block holding a marker on a line of
-    its own.
+def is_fence_close(line, run):
+    """A bare run of the opener's character, at least as long, as CommonMark has it."""
+    close = FENCE.match(line)
+    return bool(close and close["run"][0] == run[0] and len(close["run"]) >= len(run)
+                and not close["info"].strip())
 
-    Only the outermost fence is tracked: a ```yaml inside a ````markdown example is content. A
-    fence closes on a bare run of at least as many backticks, as CommonMark has it, and its
-    indentation is taken off every line, as a list item's example is indented."""
-    lines = text.splitlines()
+
+def examples(lines):
+    """Yield (marker line numbers, body) for each fenced block holding a marker on a line of its own.
+
+    Only the outermost fence is tracked: a ```yaml inside a ````markdown example is content. The
+    opener's indentation is taken off every line, as a list item's example is indented. An
+    unclosed fence runs to the end of the file, as it renders."""
     i = 0
     while i < len(lines):
         opener = FENCE.match(lines[i])
-        if not opener:
+        # A backtick fence's info string may not hold a backtick; that line is inline code.
+        if not opener or (opener["run"][0] == "`" and "`" in opener["info"]):
             i += 1
             continue
-        indent, ticks = len(opener["indent"]), len(opener["ticks"])
+        indent, run = len(opener["indent"]), opener["run"]
         body, j = [], i + 1
-        while j < len(lines):
-            close = FENCE.match(lines[j])
-            if close and len(close["ticks"]) >= ticks and not close["info"].strip():
-                break
+        while j < len(lines) and not is_fence_close(lines[j], run):
             line = lines[j]
             body.append(line[min(indent, len(line) - len(line.lstrip(" "))):])
             j += 1
-        at = next((k for k, line in enumerate(body) if line.strip() in MARKERS), None)
-        if at is not None:
-            yield i + 2 + at, "\n".join(body)
+        at = [i + 2 + k for k, line in enumerate(body) if line.strip() in MARKERS]
+        if at:
+            yield at, "\n".join(body)
         i = j + 1
 
 
-def check(body):
+def parse(body):
     """What the parser made of one example: (kind, None) when it reads, else (kind, reason)."""
     own = {line.strip() for line in body.splitlines()}
     marker = next(m for m in MARKERS if m in own)
@@ -138,38 +174,61 @@ def check(body):
     if marker == issues.SPEC_MARKER:
         return "spec", None if issues.parse_spec_comment(body, **CONTEXT) else "dropped by parse_spec_comment"
     if marker == issues.STAGE_MARKER:
-        if issues.parse_spec_stage(body, **CONTEXT):
-            return "spec stage", None
-        if issues.parse_stage_comment(body, **CONTEXT):
-            return "stage", None
-        return "stage", "dropped by parse_stage_comment and parse_spec_stage"
+        # Routed by what the block says, so a broken spec stage is named for the parser it needed.
+        if SPEC_STAGE.search(body):
+            return "spec stage", None if issues.parse_spec_stage(body, **CONTEXT) else "dropped by parse_spec_stage"
+        return "stage", None if issues.parse_stage_comment(body, **CONTEXT) else "dropped by parse_stage_comment"
     delivered = issues.parse_delivered_comment(body, **CONTEXT)
     if not delivered:
         return "delivered", "dropped by parse_delivered_comment"
     if not delivered.branch:
-        return "delivered", "no branch `…` read off the heading"
+        return "delivered", "no branch `…` read after the marker"
     named = PR_LINE.search(body)
     if named and delivered.pr_url != named["url"]:
         return "delivered", f"read PR {delivered.pr_url or '(none)'}, but the Pull request line names {named['url']}"
     return "delivered", None
 
 
-paths = sorted(p for p in listing.read_text(encoding="utf-8").split("\0") if p)
+def check(lines):
+    """Yield (ok, line, kind, reason) for every example in one file, then every stray marker."""
+    checked = set()
+    for at, body in examples(lines):
+        checked.update(at)
+        if len(at) > 1:
+            yield False, at[1], "example", f"a second marker in one fence (the first is line {at[0]})"
+            continue
+        try:
+            kind, reason = parse(body)
+        except Exception as error:  # a parser crashing on an example is that example failing
+            kind, reason = "example", f"the parser raised {error!r}"
+        yield reason is None, at[0], kind, reason
+    for number, line in enumerate(lines, 1):
+        if number not in checked and MARKER_LIKE.match(line):
+            yield False, number, "marker", "a marker-like line that is not the marker line of a fenced example"
+
+
+paths = sorted({p for p in listing.read_text(encoding="utf-8").split("\0") if p})
 checked = failed = 0
 for rel in paths:
-    for line, body in examples((repo / rel).read_text(encoding="utf-8")):
-        kind, reason = check(body)
+    path = repo / rel
+    if not path.is_file():  # tracked but deleted in this working tree: nothing left to ship
+        continue
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as error:
+        cannot_run(f"could not read {rel}: {error}")
+    for ok, line, kind, reason in check(lines):
         checked += 1
-        if reason:
+        if ok:
+            print(f"ok    {rel}:{line}  {kind}")
+        else:
             failed += 1
             print(f"FAIL  {rel}:{line}  {kind} — {reason}")
-        else:
-            print(f"ok    {rel}:{line}  {kind}")
 
 print()
 if not checked:
     print("No marked examples found — the search itself is broken, or the markers moved.")
     sys.exit(1)
-print(f"{checked} examples, {failed} failing.")
+print(f"{checked} checked, {failed} failing.")
 sys.exit(1 if failed else 0)
 PY
