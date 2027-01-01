@@ -24,15 +24,14 @@ re-explain each time.
 
 ## Touch points
 
-Two **planned** stops: **Gate 1** before building — the **spec** (§4), which stops for the owner
-only when it asks a question, changes something they can see, is high-tier or is too large — and
-**Gate 2** after building, so the user can test. Neither comes before §2: the pick-up is marked on
+Two **planned** stops: **Gate 1**, the spec (§4), before building; and **Gate 2** after building,
+so the user can test. Neither comes before §2: the pick-up is marked on
 the issue first, so even a run that stops at Gate 1 is already visible on the board. Beyond those
 two, stop only where a step says stop — otherwise run unattended: don't ask permission to read,
 comment, branch, implement, or fix your own build breaks. If the opening message waives the second
 gate — "don't wait for me to test", "go all the way through", or equivalent — **skip Gate 2**: say
-so at the start and run §8 straight into §9. **A waiver never reaches Gate 1's stop**, and neither
-does a cloud session: the spec stops for the owner on every surface when `spec.md` §5 says so.
+so at the start and run §8 straight into §9. **Neither a waiver nor a cloud session skips Gate 1's
+stop** (`spec.md` §5).
 
 **On a cloud session Gate 2 is skipped without being asked.** §2 has already measured the surface
 for the start comment; when it came out **`surface: web`**, the owner is on claude.ai or the phone,
@@ -179,9 +178,8 @@ and the keys **verbatim** — Sidebar parses them. `branch:` is omitted before t
 (`IssueParsing.swift` guards `surface` and a non-empty `session` strictly), so it would be no mark
 wearing the appearance of one. If the id cannot be established — the Mac uuid is not discoverable,
 or a cloud session carries no `CLAUDE_CODE_REMOTE_SESSION_ID` and the harness supplied no URL —
-post nothing, add the two labels, and say so. That applies to every start comment written from this
-file, including a teleport's second one and any printed for the user to post by hand. A spec and
-its `spec` stage (§4) are not starts: their `session` is optional, so they are posted without one.
+post nothing, add the two labels, and say so. That applies to every start comment from this file,
+including a teleport's and any printed for the user; a spec (§4) is posted without a `session`.
 
 **The heading names the machine, not the author.** `claude.ai` for a web session, the hostname for
 a local one — the same words the board uses, so the comment reads the same on a phone and on the
@@ -272,11 +270,6 @@ one and ask the user to add it** rather than dropping it and leaving a start com
 corroborates. An item already carrying `intent:now` needs no change to it; say so rather than
 claiming an edit.
 
-**Why `now`, when intent is hand-owned:** the hand is the one that just typed *work on #41*. The
-rule being kept is that intent is never read off the code — not from a green build, a merged PR, a
-passing review, or a branch that exists — and it is what leaves the rest to the owner. `next`
-especially: it sequences what has **not** started, so it is never this skill's to write.
-
 Capture the comment URL for the report.
 
 ## 3. Read before you build
@@ -293,17 +286,11 @@ Capture the comment URL for the report.
 
 ## 4. Gate 1 — the spec, before any code
 
-**Read `spec.md` in this skill's directory and follow it end to end.** Every item gets a spec: the
-session sizes it S, M or L, draws the mockup for a visible change, posts a `<!-- sidebar:spec -->`
-comment on the issue, has an independent reviewer check it (`/plan-review` in spec mode; an S skips
-the review), and then either builds at once or stops for the owner. It stops when the reviewed spec
-has an open question, a visible change, a high tier or an L size — and then **builds nothing until
-the owner's own words**, never proceeding on its defaults after a wait. Any other spec goes straight
-on to §5, and the owner reads it on the pull request.
-
-What the old Gate 1 asked about — edges, failure, two readings that diverge, a deferred decision,
-an uncheckable *Done when*, a conflict with the build spec (§3), a dependency or the code — now
-goes under the item spec's *Questions*, each with a default. Routine judgement still never becomes a question.
+**Read `spec.md` in this skill's directory and follow it.** Every item gets a reviewed spec on the
+issue before any code; it builds at once or stops for the owner, and then builds nothing until the
+owner's own words. What would have been a question here — edges, failure, diverging readings, an
+uncheckable *Done when*, a conflict with the build spec, a dependency or the code — goes under the
+spec's *Questions*, each with a default.
 
 ## 5. Branch off the fresh default branch — never commit to it directly
 
@@ -314,8 +301,8 @@ git switch -c <N>-<slug> origin/<default-branch>                  # e.g. 41-issu
 ```
 
 If the working tree has unrelated changes, stop and report rather than sweeping them in. A visible
-change's branch already exists — `spec.md` §2 cut it for the mockup — so stay on it. Otherwise cut
-from the **freshly fetched** default branch. **Name it `<issue-number>-<slug>`**, slug from the title with
+change's branch already exists (`spec.md` §2): stay on it. Otherwise cut from the **freshly
+fetched** default branch. **Name it `<issue-number>-<slug>`**, slug from the title with
 the alias stripped — what GitHub's own *Create a branch* button produces. An item picked up earlier
 on an `rm-NN-*` branch **keeps that branch**; never make a second one — see *Resuming*.
 
@@ -468,12 +455,6 @@ way **nothing here merges**.
    A later pick-up delivers in a comment of its own, and the boards read only a Delivered comment
    newer than the latest start, so each comment's first PR is that pick-up's.
 
-   Measured 2026-10-18 against Sidebar `26f8c89`, by feeding comments in this layout straight to
-   `parse_delivered_comment`: one PR, two PRs in this order, and adversarial titles all give the
-   right branch and PR. The opposite order gives the earlier PR, and a branch line below a title
-   containing ``branch `…` `` gives the wrong branch. Sidebar's `tests/test_item_flow.py` covers
-   only the old one-line layout. A test for this one belongs to saintsim/Sidebar#168.
-
    It is read months later as settled fact: **cite the file and the thing, never a line number**;
    **produce each citation in the same turn as the sentence citing it**; **record what you observed
    and its ordering, never a cause you didn't observe**.
@@ -511,10 +492,9 @@ If a branch `<N>-*` or `rm-NN-*` for this item exists, locally or on the remote,
 Work out where it got to — `git log`, `git status`, `gh pr list --head <branch>` or
 `list_pull_requests`, the issue's comments — say so, and rejoin: still implementing, waiting at
 Gate 2, reviewed but unshipped, or shipped with the Delivered comment outstanding. **A resume is a
-pick-up: post a new start comment (§2) with `branch:` set and the paragraph stating the real state**,
-and make sure `in-progress` is on. Never edit the earlier comment. **Read the spec comments and
-their `spec` stages, and act on them as `spec.md` §7 says** — a spec waiting on the owner still
-waits, and with no spec Gate 1 runs only when the branch carries no commit beyond a mockup. Past Gate 2,
-pick up at the matching step of §9 — and a resume on a cloud session that finds the item waiting at Gate 2 goes
-on into §9 too, since that gate is not for the web (*Touch points*). Say in the report that the
-earlier session stopped for a local test that was never recorded as done.
+pick-up: post a new start comment (§2) with `branch:` set and the paragraph stating the real
+state**, and make sure `in-progress` is on. Never edit the earlier comment. **Read the spec comments
+and stages and act as `spec.md` §7 says.** Past Gate 2, pick up at the matching step of §9 — and a
+resume on a cloud session that finds the item waiting at Gate 2 goes on into §9 too, since that gate
+is not for the web (*Touch points*). Say in the report that the earlier session stopped for a local
+test that was never recorded as done.
