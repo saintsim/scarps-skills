@@ -44,18 +44,26 @@ by searching open **and closed** titles for the prefix `RM-NN —`, matching the
 Find every PR that claims this item, from all four places, since any one can be missing:
 
 ```sh
-gh pr list --state all --search 'Refs #41'            # or search_pull_requests: repo:<o>/<r> is:pr "Refs #41"
-gh pr list --state all --head 41-<slug>               # or list_pull_requests with the branch
+gh pr list --state all --search '"Refs #41"'          # quoted; or search_pull_requests: repo:<o>/<r> is:pr "Refs #41"
+gh pr list --state all --limit 1000 --json number,headRefName,url \
+  --jq '.[] | select(.headRefName | startswith("41-"))'  # every branch of the item
 ```
 
-plus the issue's **Delivered comment** (`<!-- sidebar:delivered -->`) — its `**Pull request:**` line
+Elsewhere, filter `list_pull_requests`, or `gh api --paginate
+'repos/<owner>/<repo>/pulls?state=all&per_page=100'`, on `.head.ref` the same way. Alias `RM-27` → `rm-27-`.
+
+**A search hit counts only if its own body has a line matching** `^Refs ([^ /]+/[^ #]+)?#41([^0-9]|$)`
+(`gh pr view <n> --json body`, or the PR read); one that merely mentions the item is dropped.
+
+Add the issue's **Delivered comment** (`<!-- sidebar:delivered -->`) — its `**Pull request:**` line
 and any `**Other pull request:**` lines — and its **`**Draft pull request:**` comments**. Those two
 can name a PR in another repo (one saying `Refs <owner>/<repo>#41`, which the searches miss). Read
 each candidate **in the repo its URL names** (`pull_request_read`, or `gh pr view <N> --repo
-<owner>/<repo> --json state,isDraft,merged,mergedAt,mergeCommit,baseRefName,url,title`).
+<owner>/<repo> --json state,isDraft,mergedAt,mergeCommit,baseRefName,url,title`).
 
-A PR counts as merged only when GitHub says **`merged: true`**. Capture its **URL**, **merge commit
-sha**, **`mergedAt`** and **base branch**. Then:
+A PR counts as merged only on `state: MERGED` with a `mergedAt` and `mergeCommit` (`gh pr view`),
+or `merged: true` (REST, `pull_request_read`). Capture its
+**URL**, **merge commit sha**, **`mergedAt`** and **base branch**. Then:
 
 - **Merged into its own repo's default branch** → §3. For this repo:
   `git remote show origin | sed -n 's/.*HEAD branch: //p'`. For another:
@@ -96,12 +104,12 @@ In this order, so the evidence lands even if a later call fails.
    completed`, or `gh issue close <N> --reason completed`. **Never `not planned`** — that is
    `/roadmap-edit`'s.
 3. **Strip the working labels** — `in-progress` and **every `intent:` label**. `roadmap` and every
-   other label stay. On the web, `issue_write` takes the **whole** list: compose it from the labels
-   you read, dropping `in-progress` and anything beginning `intent:`. On a Mac a blind remove is fine,
-   since `gh` ignores labels the issue does not carry:
+   other label stay. **Compose from the labels you read** — one the repo lacks fails the whole edit. On
+   the web, `issue_write` takes the **whole** list: send what you read minus `in-progress` and
+   anything beginning `intent:`. On a Mac, remove only those the issue carries; none → no edit:
 
    ```sh
-   gh issue edit <N> --remove-label in-progress,intent:now,intent:next,intent:later,intent:idea
+   gh issue edit <N> --remove-label in-progress,intent:now     # what this issue actually carried
    ```
 
    The closed state is what says *done*: there is no `intent:done`, and **this skill never adds an

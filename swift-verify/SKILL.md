@@ -41,8 +41,7 @@ Then discover the project:
 
 ```sh
 xcodebuild -list -json                       # schemes and targets; add -project/-workspace if ambiguous
-ls *.xcworkspace *.xcodeproj 2>/dev/null
-ls *.xctestplan 2>/dev/null
+find . -maxdepth 1 \( -name '*.xcworkspace' -o -name '*.xcodeproj' -o -name '*.xctestplan' \)   # zsh-safe when none match
 ```
 
 - **Scheme:** one scheme → use it. Several → the one named for the app/product; if still ambiguous,
@@ -50,7 +49,8 @@ ls *.xctestplan 2>/dev/null
 - **Test targets:** from the target list (and the test plan, if any). A target whose name ends in
   `UITests`, or that builds as a UI testing bundle, is a **UI target**; anything else with `Tests` in
   the name is a **unit target**. This skill runs the unit targets only.
-- **A workspace beats a project.** If a `.xcworkspace` exists, pass `-workspace`; otherwise `-project`.
+- **A workspace beats a project.** `<container>` below is `-workspace <name>.xcworkspace` if one
+  exists, otherwise `-project <name>.xcodeproj`.
 
 If the user passed arguments (a scheme name, a device such as `iPhone 17 Pro`, an OS such as `26.2`,
 or a `-only-testing`-style filter), they override the discovery below.
@@ -107,7 +107,7 @@ swiftlint              # then see what is left
 ## 2. Build the app
 
 ```sh
-xcodebuild build -scheme <scheme> -destination '<destination>'
+xcodebuild build <container> -scheme <scheme> -destination '<destination>'
 ```
 
 Fix every compile error and re-run until `** BUILD SUCCEEDED **`. Compiler warnings introduced by
@@ -116,7 +116,7 @@ recent changes are worth fixing; the pre-existing pile is not this run's job.
 ## 3. Build for testing — this is not optional
 
 ```sh
-xcodebuild build-for-testing -scheme <scheme> -destination '<destination>'
+xcodebuild build-for-testing <container> -scheme <scheme> -destination '<destination>'
 ```
 
 `xcodebuild build` compiles the **app target only**: a test file that does not compile still reports
@@ -129,7 +129,7 @@ renamed symbol). Check the repo's known gotchas before inventing a theory.
 Reuse the build from step 3 — do not rebuild:
 
 ```sh
-xcodebuild test-without-building -scheme <scheme> -destination '<destination>' \
+xcodebuild test-without-building <container> -scheme <scheme> -destination '<destination>' \
   -only-testing:<UnitTarget> [-only-testing:<OtherUnitTarget> ...]
 ```
 

@@ -39,7 +39,7 @@ promotes one).
 
 ```sh
 git status --short --branch
-git log --oneline @{upstream}..HEAD 2>/dev/null || git log --oneline origin/HEAD..HEAD   # unpushed
+git log --oneline HEAD --not --remotes                             # unpushed, even when stacked
 gh pr list --head "$(git branch --show-current)" --state all       # or list_pull_requests / search_pull_requests
 ```
 
