@@ -21,6 +21,7 @@ git rev-parse --short "origin/<default-branch>"                 # the SHA every 
 ```
 
 **Stop and say why** when:
+- `origin` is missing or not a GitHub `<owner>/<repo>` URL;
 - `.roadmap` has no `kind: github-issues` — a markdown deferred-review log is not this skill's;
 - `git fetch` fails — never give a verdict against a tree that was not fetched;
 - the listing in §2 fails — say it failed; never report that there are no deferred items;
@@ -43,7 +44,7 @@ dropping every entry that carries a `pull_request` key — the issues endpoint r
 too. Never stop at the first page.
 
 An issue labelled **`roadmap` as well** is already an item: list it, flagged, with no decision.
-Read each issue's comments: the newest opening `**Triaged** ·` (§5) is the last sweep — show its
+Read each issue's comments (`gh api repos/<owner>/<repo>/issues/<N>/comments`): the newest opening `**Triaged** ·` (§5) is the last sweep — show its
 date and verdict beside the item.
 
 ## 3. Check each item against the code
@@ -51,14 +52,17 @@ date and verdict beside the item.
 Read the finding, then look at **`origin/<default-branch>`, never the working tree**: `git show origin/<default-branch>:<path>`, `git grep <pattern>
 origin/<default-branch>`, `git log origin/<default-branch> --since=<createdAt> -- <path>`, and
 `git log -S'<string>' origin/<default-branch>` to find when a line changed. For superseding work,
-search issues and PRs closed since the finding was filed.
+search what closed since the finding was filed: `gh search issues --repo <owner>/<repo> --closed
+'>=<date>'` and `gh pr list --state merged --search 'merged:>=<date>'`. Judge the defect the finding
+describes, not its literal lines: if the lines survive but the harm is covered elsewhere, say so in
+the evidence and let the owner weigh it.
 
 Give **exactly one** verdict:
 
 | Verdict | When | Must name |
 | --- | --- | --- |
 | **still true** | the defect is there as described | where it still is |
-| **fixed in passing** | the defect is gone, by a change not made for it | the commit or PR that removed it |
+| **fixed in passing** | the defect is gone, by any change, the issue left open | the commit or PR that removed it |
 | **superseded** | the code or rule it is about was replaced or dropped | the issue, PR or commit that did it |
 | **cannot tell** | the evidence does not settle it | what was checked, and what would settle it |
 
@@ -88,7 +92,7 @@ no comment.
 
 **No batch-closing.** A blanket instruction — "close every fixed one", "keep the rest" — is expanded
 to the issue numbers it covers, echoed, and applied one item at a time only once the owner confirms
-that list. Declined → nothing is applied.
+that list. Declined → nothing is applied, and the items go back to one at a time.
 
 ## 5. Apply, read back, record
 
@@ -118,14 +122,14 @@ edit GitHub does not show.
 **Then record it**, keep included: one comment on the issue, in this shape.
 
 ```markdown
-**Triaged** · 2027-01-02 · still true → promoted, `intent:later`
+**Triaged** · <YYYY-MM-DD> · <verdict> → <decision>
 
 <the evidence from §3>
 
-Checked at `0236318` (`origin/main`).
+Checked at `<sha>` (`origin/<default-branch>`).
 ```
 
-The decision reads `promoted, intent:<value>`, `kept deferred` or `closed as not planned`. Post it
+Date and SHA are measured, never copied. The decision reads `promoted, intent:<value>`, `kept deferred` or `closed as not planned`. Post it
 with `gh issue comment <N> --body-file <file>`, else the REST or MCP comment call; none works →
 print it and ask the owner to post it.
 
