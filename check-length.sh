@@ -65,11 +65,16 @@ parse_baseline() {
 
 # Current counts, one "path<TAB>words" line per skill file, paths relative to the repo. The count
 # is taken into a variable so an unreadable file stops the check instead of counting as 0 words.
+list_skill_files() {
+  local skill_md
+  for skill_md in */SKILL.md; do
+    [ -e "${skill_md}" ] || continue
+    find "$(dirname "${skill_md}")" -type f -name '*.md' || return 1
+  done
+}
 cd "${REPO_DIR}"
-for skill_md in */SKILL.md; do
-  [ -e "${skill_md}" ] || continue
-  find "$(dirname "${skill_md}")" -type f -name '*.md'
-done | LC_ALL=C sort > "${work}/files"
+list_skill_files > "${work}/files.raw" || die "cannot list the skill files — see find's error above"
+LC_ALL=C sort "${work}/files.raw" > "${work}/files"
 : > "${work}/current"
 while IFS= read -r f; do
   words="$(wc -w < "${f}")" || die "cannot read ${f}"
@@ -78,26 +83,6 @@ done < "${work}/files"
 [ -s "${work}/current" ] || die "no skill files found under ${REPO_DIR}"
 
 parse_baseline "${BASELINE}" "${BASELINE_NAME}" > "${work}/baseline"
-
-if [ "${update}" = yes ]; then
-  # Lower, never raise: keep min(figure, count) for files still over budget; drop the rest.
-  {
-    grep -E '^[[:space:]]*#' "${BASELINE}" || true
-    awk -F'\t' -v OFS='\t' -v budget="${BUDGET}" '
-      NR == FNR { cur[$1] = $2 + 0; next }
-      ($1 in cur) && cur[$1] > budget { print $1, (cur[$1] < $2 + 0 ? cur[$1] : $2 + 0) }
-    ' "${work}/current" "${work}/baseline"
-  } > "${work}/updated"
-  # Compare the parsed rows, not the bytes, so normalised line endings alone report nothing.
-  if grep -Ev '^[[:space:]]*#' "${work}/updated" | cmp -s - "${work}/baseline"; then
-    echo "Nothing to lower in ${BASELINE_NAME}."
-  else
-    cp "${work}/updated" "${BASELINE}"
-    echo "Lowered ${BASELINE_NAME} where files have shrunk; no figure was raised."
-  fi
-  echo
-  parse_baseline "${BASELINE}" "${BASELINE_NAME}" > "${work}/baseline"
-fi
 
 # The default branch's baseline, for the only-moves-down rule. Never guess the branch's name, and
 # never let an unreadable ref quietly turn the comparison off.
@@ -113,6 +98,26 @@ if git show "${against}:${BASELINE_NAME}" > "${work}/theirs.raw" 2>/dev/null; th
 else
   compare=no
   : > "${work}/theirs"
+fi
+
+if [ "${update}" = yes ]; then
+  # Lower, never raise: keep min(figure, count) for files still over budget; drop the rest.
+  {
+    tr -d '\r' < "${BASELINE}" | grep -E '^[[:space:]]*#' || true
+    awk -F'\t' -v OFS='\t' -v budget="${BUDGET}" '
+      NR == FNR { cur[$1] = $2 + 0; next }
+      ($1 in cur) && cur[$1] > budget { print $1, (cur[$1] < $2 + 0 ? cur[$1] : $2 + 0) }
+    ' "${work}/current" "${work}/baseline"
+  } > "${work}/updated"
+  # Compare the parsed rows, not the bytes, so normalised line endings alone report nothing.
+  if { grep -Ev '^[[:space:]]*#' "${work}/updated" || true; } | cmp -s - "${work}/baseline"; then
+    echo "Nothing to lower in ${BASELINE_NAME}."
+  else
+    cp "${work}/updated" "${BASELINE}"
+    echo "Lowered ${BASELINE_NAME} where files have shrunk; no figure was raised."
+  fi
+  echo
+  parse_baseline "${BASELINE}" "${BASELINE_NAME}" > "${work}/baseline"
 fi
 
 echo "Skill files against a ${BUDGET}-word budget; over-budget files against ${BASELINE_NAME}."
