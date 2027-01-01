@@ -3,6 +3,9 @@
 The shape is saintsim/Sidebar's `docs/item-flow.md` (*The stage comment*); a stage that breaks it
 is dropped whole. One per run, append-only: never edit an earlier stage.
 
+**When this invocation came from `/swift-verify-ui`, post nothing** and report the stage as left to
+it: it posts the one stage for the whole run.
+
 **Post only after a run that got past preflight, on an empty `git status --porcelain`.** A fix this
 run made, or anything else uncommitted, means what went green is HEAD plus edits, which no SHA names:
 post nothing, and say the stage waits for the owner to commit and re-run.

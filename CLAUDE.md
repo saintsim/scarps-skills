@@ -66,7 +66,7 @@ The shapes a skill here writes are parsed elsewhere, and a change touches every 
 | `roadmap-item/issues.md`, `roadmap-checkin/SKILL.md` | here | write the **start** comment (`<!-- sidebar:start -->`) |
 | `roadmap-item/spec.md` | here | writes the **spec** comment and the owner's `spec` stage |
 | `plan-review/SKILL.md` (*Spec mode*) | here | writes the reviewer's `spec` stage and any revised spec |
-| `roadmap-item/stage.md`, `review-loop/stage.md`, `swift-verify/stage.md`, `roadmap-checkin/SKILL.md` | here | write the build's **stage** comments (`<!-- sidebar:stage -->`) |
+| `roadmap-item/stage.md`, `review-loop/stage.md`, `swift-verify/stage.md`, `swift-verify-ui/stage.md`, `roadmap-checkin/SKILL.md` | here | write the build's **stage** comments (`<!-- sidebar:stage -->`) |
 | `roadmap-item/issues.md` | here | writes the **Delivered** comment (`<!-- sidebar:delivered -->`) |
 | `Parsing/`, `Model/Models.swift` | [saintsim/SidePocket](https://github.com/saintsim/SidePocket) | reads them on the phone |
 
@@ -81,7 +81,7 @@ it without anyone posting *back to building*. Its writers, each at the moment th
 | --- | --- | --- |
 | `testing` | `/roadmap-item` | Gate 2, as it hands back for the owner to test — only when the gate actually runs: a Mac, or a cloud session asked to stop |
 | `reviewed` | `/review-loop` | once the reviewed code is on a PR whose item resolves — inside `/roadmap-item` or run by hand |
-| `verified`, `by: swift-verify` | `/swift-verify` | the end of a run, on a clean tree |
+| `verified`, `by: swift-verify` | `/swift-verify`, `/swift-verify-ui` | the end of a run, or `/swift-verify-ui`'s first red UI suite, on a clean tree |
 | `verified`, `by: owner` | the session the owner tells — `/roadmap-item`, `/review-loop` or `/roadmap-checkin` | the owner saying they tested it and it is good (`clean`), or reporting a problem (`failed`) |
 
 **`by: owner` is written only on the owner's own words.** Verification is theirs, like intent — not

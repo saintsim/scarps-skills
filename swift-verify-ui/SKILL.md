@@ -1,6 +1,6 @@
 ---
 name: swift-verify-ui
-description: Verify a Swift/Xcode project locally including its UI tests — SwiftLint, build, build-for-testing, unit tests, then the UI suites, fixing failures and re-running until green. The UI counterpart of /swift-verify, and it deliberately does not repeat work: run straight after /swift-verify and it runs only the UI tests. Use after /teleport from a web session when the UI flows need proving too, or when the ask is "run the UI tests and get them passing". Needs Xcode and a simulator, so it runs on a Mac.
+description: Verify a Swift/Xcode project locally including its UI tests — SwiftLint, build, build-for-testing, unit tests, then the UI suites, fixing failures and re-running until green. The UI counterpart of /swift-verify, and it deliberately does not repeat work: run straight after /swift-verify and it runs only the UI tests. Use after /teleport from a web session when the UI flows need proving too, or when the ask is "run the UI tests and get them passing". Needs Xcode and a simulator, so it runs on a Mac. Posts a `verified` stage comment on the roadmap item.
 user-invocable: true
 allowed-tools: Bash, Read, Grep, Glob, Edit, AskUserQuestion, Skill
 ---
@@ -31,28 +31,26 @@ git rev-parse HEAD
 ```
 
 **The state is usable when the file exists, every stage in it passed, and both the `head` and the
-`tree_fingerprint` still match.** The fingerprint is what makes this safe: a single edit since
-`/swift-verify` finished changes it, and stale state is exactly how a run declares green over code
-nobody compiled.
+`tree_fingerprint` still match.** A single edit since `/swift-verify` finished changes the
+fingerprint.
 
 - **Usable →** say so ("`/swift-verify` covered lint, build and the unit tests on this tree — running
-  the UI suites only"), reuse its scheme and destination, and go to step 2. The test bundles are
-  already built, so `test-without-building` is valid.
-- **Missing, stale, or incomplete →** run the full ladder first: invoke the **`/swift-verify`** skill
-  and let it finish, then continue here from step 2. If that skill is not installed, follow its
-  ladder yourself — lint, `build`, `build-for-testing`, unit tests — before touching the UI suites.
-  Say which of the two happened; never imply a stage ran that didn't.
+  the UI suites only"), reuse its scheme and destination, and go to the UI-target check below. The
+  test bundles are already built, so `test-without-building` is valid.
+- **Missing, stale, or incomplete →** run the full ladder first: invoke the **`/swift-verify`** skill,
+  with args carrying only the user's own overrides, and **when its §6 comes, post nothing** — this
+  skill posts the run's one stage. Let it finish, then continue below. Not
+  installed → follow its ladder yourself: lint, `build`, `build-for-testing`, unit tests. Say which
+  happened; never imply a stage ran that didn't. **The ladder still red → run no UI suites**; do
+  steps 5 and 6, and stop.
 
 Whichever path you took, you now need the **UI targets** and the destination in hand (from the state
 file, or discovered as `/swift-verify` describes: targets whose name ends in `UITests`, or that build
 as UI testing bundles).
 
-If the project has **no UI targets**, say so and stop — there is nothing this skill adds over
-`/swift-verify`.
+If the project has **no UI targets**, say so, do steps 5 and 6, and stop.
 
 ## 1. Prepare the simulator
-
-UI tests drive real UI, so the machine's state is part of the test.
 
 - **Run them serially.** Parallel UI testing multiplies flake for no gain at this scale:
   `-parallel-testing-enabled NO`.
@@ -82,6 +80,8 @@ testing the previous version of the code and will chase a ghost.
 
 ## 3. The UI fix loop
 
+**A suite red on a clean tree → post `failed` now, before the first edit** (step 5 says how).
+
 A UI failure names an element that wasn't there, a tap that did nothing, or a wait that expired. It
 rarely says why. Get the evidence before theorising:
 
@@ -91,8 +91,7 @@ xcrun xcresulttool export attachments --path /tmp/swift-verify-ui.xcresult --out
 ```
 
 (Flags move between Xcode versions — if one is rejected, ask the tool: `xcrun xcresulttool help`.)
-The exported attachments include **failure screenshots**: read them. Seeing the screen at the moment
-of failure settles in one look what a stack trace argues about for an hour. The automatic UI
+The exported attachments include **failure screenshots**: read them. The automatic UI
 hierarchy dump in the failure output is the other half — it tells you what the runner *could* see.
 
 Then work the failure in this order:
@@ -144,7 +143,12 @@ Recompute `head` and `tree_fingerprint` **after** your last edit, and re-record 
 if you changed app code and re-ran them, say passed; if you changed app code and did *not* re-run
 them, say so rather than carrying the old pass forward. The next run trusts this file.
 
-## 5. Report
+## 5. Post the stage on the item
+
+**Read `stage.md` beside this file, then post the stage comment it gives** — at most one a run — or
+say in the report why none was posted.
+
+## 6. Report
 
 - **What you skipped and why** — "lint/build/unit tests were already green on this tree from
   `/swift-verify`" — or that you ran the full ladder because the state was missing or stale.
@@ -153,3 +157,4 @@ them, say so rather than carrying the old pass forward. The next run trusts this
 - **Anything still red**, plainly and first.
 - **Whether the unit suites were re-run**, if app code changed.
 - **What changed on disk** — the user reviews and commits it themselves.
+- **Stage** — its URL, or why none was posted.
