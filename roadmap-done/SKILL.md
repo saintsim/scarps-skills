@@ -71,7 +71,7 @@ sha**, **`mergedAt`** and **base branch**. Then:
   (confirm it really is closed); one listed `(still open)` does block.
 - **No PR at all** → **close nothing.** Ask, with one AskUserQuestion, whether the item was delivered
   another way (a direct commit, another item's PR, outside this repo). Continue only on an explicit
-  answer naming what delivered it, and record that answer as the §3 evidence in place of a merge
+  answer naming what delivered it, and record that answer, verbatim in substance, as the §3 evidence in place of a merge
   commit.
 
 **Never merge, re-open, re-target or push anything.** This skill writes one comment, one close and
@@ -117,5 +117,5 @@ why. **Do not apply `intent:next`**; the owner does that with `/roadmap-edit`.
 
 The item (number, alias, title); the **merged** PR URL, merge commit and base branch, or the evidence
 accepted in its place; the closing comment URL; that the issue is closed as **completed**, and which
-labels came off; what is now unblocked and what you would pick up next. If the item was not closed,
+labels came off (or that none did); what is now unblocked and what you would pick up next. If the item was not closed,
 say plainly **why not** and what has to happen first.

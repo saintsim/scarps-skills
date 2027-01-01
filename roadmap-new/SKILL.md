@@ -76,7 +76,8 @@ AskUserQuestion, rather than inventing them.
 ## 3. Make sure the labels exist
 
 `gh issue create` fails outright on a label that does not exist, so create `roadmap` and **the
-intent this item is about to carry**; each command is a no-op when the label exists:
+intent this item is about to carry** — `intent:later` or `intent:idea` below; each command is a no-op
+when the label exists:
 
 ```sh
 gh label create roadmap --color 5319e7 --description 'a roadmap item, not an ordinary issue' 2>/dev/null || true

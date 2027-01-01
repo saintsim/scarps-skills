@@ -18,7 +18,8 @@ documents disagree with what actually runs on disk, **the disk wins** — and sa
   commenting out a test, no loosening an assertion to fit the wrong answer, no lint rule disabled to
   silence a violation. If a test is genuinely wrong, fix the test *as a test* and say plainly that
   you changed the test rather than the code, and why.
-- **Do not commit, push, or open a PR.** Verification is not shipping; `/ship-now` does that.
+- **Do not commit, push, or open a PR.** Verification is not shipping; `/ship-now` does that, when the
+  user asks.
 - **Do not launch the app**, and do not run the UI tests. `build`, `build-for-testing` and the unit
   suites only.
 - **Fix forward, minimally.** Repair what the failure needs; no refactoring, tidying or widening scope.

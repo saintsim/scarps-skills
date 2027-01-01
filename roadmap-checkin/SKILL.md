@@ -32,8 +32,8 @@ Resolve an alias by searching open and closed titles for the prefix `RM-NN —`,
 the title (`search_issues` with `repo:<owner>/<repo> in:title "RM-NN —"`, or `gh issue list --state
 all --search '…'`). **Confirm the issue exists and show its number and title.**
 
-**An issue without the `roadmap` label is not a roadmap item**: say so and stop. Either it is not
-roadmap work, or it needs promoting first with `/roadmap-edit`.
+**An issue without the `roadmap` label is not a roadmap item**: say so and stop (`/roadmap-edit`
+promotes one).
 
 ## 2. Gather the state — three to six lines
 
@@ -44,6 +44,7 @@ gh pr list --head "$(git branch --show-current)" --state all       # or list_pul
 ```
 
 What is built, what remains, what is uncommitted or unpushed, and whether a PR exists and its URL.
+Read the repo, not memory.
 
 ## 3. Post the start comment, then add `in-progress` and `intent:now`
 
