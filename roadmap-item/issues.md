@@ -371,14 +371,13 @@ way **nothing here merges**.
    project prefix — `Sidebar:` is that repo's convention, not every repo's. The body carries
    **`Refs #41`** — **never `Closes`, `Fixes` or `Resolves`**: a merge must not close an issue;
    that is automation writing intent. Capture the URL.
-   **`/ship-now` §8 then names the PR on the issue** in one unmarked comment,
-   `**Draft pull request:** <url> — <title>`, so that from this point the issue leads to its PR,
-   even if the review loop runs long. **Check that it did**: read the issue's comments for this
-   PR's **full URL**, `https://github.com/<owner>/<repo>/pull/<n>`. A bare `#<n>` doesn't count,
-   and nor does a comment naming an earlier PR, since an item can have several. A cloud session's
+   **`/ship-now` §8 then names the PR on the issue** in one unmarked comment, `**Draft pull
+   request:** <url> — <title>`. **Check that it did**: read the issue's comments for this PR's
+   **full URL**, `https://github.com/<owner>/<repo>/pull/<n>`. A bare `#<n>` doesn't count, and nor
+   does a comment naming an earlier PR, since an item can have several. A cloud session's
    `/ship-now` may be a snapshot older than that step, so assume nothing about which version is
-   installed. If no comment carries the URL, post that line yourself. If it cannot be posted,
-   print it and ask the user to post it.
+   installed. If no comment carries the URL, post that line yourself. If it cannot be posted, print
+   it and ask the user to post it.
 
    **An item's PRs can be in other repos.** When this item needs a change in another repo:
    - **Work in a checkout of that repo**: a sibling clone beside this one (`../<repo>`), or a
@@ -398,18 +397,16 @@ way **nothing here merges**.
    pushed as that round ends**, once the repo's lint and tests pass — not saved up for the end — so
    nothing is lost if the session dies and the PR shows the loop converging. Do not run `/ship-now` a
    second time to do it: the PR exists, and a plain `git push` updates it. Anything the loop defers
-   goes into the Delivered comment, not silently away. **Leave the PR a draft** — a clean verdict is
-   not a human's approval — **unless this is a cloud session (`surface: web`, §2) and the repo opts
-   in**: then `/review-loop`'s *Ready for review* section marks it ready after the clean verdict and
-   the final push, waits for the check within its bound, and gives a red check one fix. Let it
-   finish that before step 3, so the Delivered comment carries the check's result. The wait is
-   bounded — 60 minutes a run, and at most two runs — and on a cloud session it ends the turn:
-   **whatever wakes the session** (the watcher exiting, a check result, a scheduled check-in),
-   finish `/review-loop`'s outcome and carry on from step 3. A session that never wakes leaves the
-   PR's own state to tell the owner, which is why `/review-loop` never leaves a ready PR unchecked.
-   A cloud session's `/review-loop` may be a snapshot older than that section, so check its report
-   says what happened to the check: if it says nothing and left the PR a draft, say so in the report
-   and ask the owner to tap *Ready for review* — never skip it silently.
+   goes into the Delivered comment, not silently away. **Leave the PR a draft unless this is a cloud
+   session (`surface: web`, §2) and the repo opts in**: then `/review-loop`'s *Ready for review*
+   section marks it ready after the clean verdict and the final push, waits for the check within its
+   bound, and gives a red check one fix. Let it finish that before step 3, so the Delivered comment
+   carries the check's result. The wait is bounded — 60 minutes a run, and at most two runs — and on
+   a cloud session it ends the turn: **whatever wakes the session** (the watcher exiting, a check
+   result, a scheduled check-in), finish `/review-loop`'s outcome and carry on from step 3. A cloud
+   session's `/review-loop` may be a snapshot older than that section, so check its report says what
+   happened to the check: if it says nothing and left the PR a draft, say so in the report and ask
+   the owner to tap *Ready for review* — never skip it silently.
 3. **The Delivered comment** — posted **after** the review's
    fixes — and any fix for a red check — are pushed, so the evidence describes the PR's final head.
    The body is not rewritten.
@@ -421,7 +418,8 @@ way **nothing here merges**.
    **Pull request:** https://github.com/<owner>/<repo>/pull/<n> — <PR title>
 
    <the measured evidence and decisions; each spec criterion the PR's checklist still marks
-   `no evidence yet`; anything the review deferred>
+   `no evidence yet`; the lane and tier `/review-loop` proposed, with its reasons and any label it
+   raised over another; anything the review deferred>
    ```
 
    **On a cloud session in an opted-in repo, the evidence says what happened to the PR's check**:

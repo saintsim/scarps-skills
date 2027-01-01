@@ -16,8 +16,11 @@ put a doubtful one under *Assumptions*.
 - **`visible`** — `true` if the change shows in the running product's UI or output (a screen, copy,
   a colour, an error message, what a command prints). Source, docs, tests, a README and a skill's
   text never are. Write `true` or `false`, never `yes` or `no`.
-- **`lane`** — `look` (what the owner sees), `play` (how it behaves under their hands: gestures,
-  motion, timing), else `logic`. `look` and `play` are always visible.
+- **`lane`** — `look` (the UI changes: the owner is shown a screenshot first), `play` (how the app
+  is used changes: the owner tries it), else `logic` — including a bug fix or performance work the
+  session proves itself, such as a UI test that fails before the fix and passes after. `look` and
+  `play` are always visible. The lane is a proposal: the project's manager makes the final call,
+  and the owner asking for a demo wins.
 - **`tier`** — `high` if it changes a shape another repo reads, deletes or migrates user data,
   touches credentials, permissions or money, or is hard to undo; `low` if nothing that runs changes
   (docs, comments, tests — in a skills repo a skill's text runs, so it is not low); else `normal`.

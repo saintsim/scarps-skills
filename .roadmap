@@ -16,3 +16,13 @@
 # the failure this file closes.
 repo: saintsim/scarps-skills
 kind: github-issues
+
+# The profile /review-loop's lane-and-tier.sh reads (README, *Lane and tier*). A skill's text runs,
+# so nothing here is `normal`: every change to a skill file matches no list and is risk:high.
+risky:
+  - ".roadmap"
+  - CLAUDE.md
+low:
+  - README.md
+  - "docs/*"
+proves: none
