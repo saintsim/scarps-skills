@@ -1,8 +1,8 @@
 # Questions and permission prompts from the project's sessions
 
-Read this when a question from another of the project's sessions arrives, and when a prompt
-carrying a `[sidebar-notice …]` mark arrives. It is part of the `project-manager` skill, and the
-rules in that skill's `SKILL.md` still hold.
+Read this when a question from another of the project's sessions arrives, when a prompt carrying
+a `[sidebar-notice …]` mark arrives, and before using Sidebar's send route. It is part of the
+`project-manager` skill, and the rules in that skill's `SKILL.md` still hold.
 
 Sidebar tells every chat its engine starts in a managed project to send you any question only the
 owner can answer, with `SendMessage`, instead of asking in its own chat (saintsim/Sidebar#291). It
