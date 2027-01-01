@@ -206,6 +206,16 @@ Fix-introduced collateral is the number-one cause of extra rounds, so before sen
    rebase or force-push**, since the reviewer and the PR both read the history you are rewriting.
    Note the pushed head, and tell the reviewer in the next step that its re-review is against a
    pushed commit rather than a working tree.
+5. **Update the PR's `## Spec` checklist**, if it has one: each criterion the pushed head now
+   proves gets its evidence in place of `no evidence yet`, and a tick; evidence the round renamed
+   or removed is corrected, or the line goes back to unticked `no evidence yet`. Change nothing
+   else — the owner may have edited the body. REST on every surface (`pull_request_read` `get` and
+   `update_pull_request` without `gh`):
+   ```sh
+   gh api repos/<owner>/<repo>/pulls/<n> --jq .body > <scratch>/body.md
+   gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -F body=@<scratch>/body.md
+   ```
+   If the read or the write fails, print the changed lines in the round's report.
 
 ### Each round — same Fable sub-agent re-reviews
 
@@ -299,16 +309,11 @@ opted in, the loop is over and the PR stays a draft.
 
 ## Ready for review — only where the repo opts in to a check
 
-Some repos run a workflow — on a self-hosted runner, since there is no paid GitHub CI — that builds
-and tests a PR **when it is marked ready for review**, and never on opening or on a push, so it
-fires once, when the work is done. saintsim/jlpt-jiten-swift was the first (its #206). A session
-that leaves its PR a draft never triggers that check and never sees it go red, which defeats the
-point: verifying a cloud session's work without the owner having to be there.
+Some repos run a workflow on a self-hosted runner that builds and tests a PR **when it is marked
+ready for review**, never on opening or on a push. A PR left a draft never triggers it.
 
-**A cloud session only. On a Mac, leave the PR a draft and skip this section.** The runner stands in
-for the machine a cloud session lacks; a session on the owner's own Mac verifies there, with
-`/swift-verify` or the repo's own build and tests, as it always has (the owner's decision,
-2026-11-14, while saintsim/scarps-skills#29 was built). **Go on only when the surface measurement in
+**A cloud session only. On a Mac, leave the PR a draft and skip this section** — a Mac verifies
+locally. **Go on only when the surface measurement in
 `roadmap-item/issues.md` §2 answers `surface: web`.** Anything else skips this section without a
 question, and report item 9 says why: `surface: local` is a Mac, and §2's *stop and ask* — an
 environment nothing has measured, such as CI or a devcontainer — is not a cloud session either. That
@@ -322,11 +327,8 @@ puts it back to draft instead, so *ready* never looks checked when it is not.
 
 ### The opt-in — a `.roadmap` line, confirmed against a workflow
 
-**The opt-in is a `verify: ready-for-review` line in the repo's `.roadmap`.** A line, not detection
-of the workflow, because whether a session marks its own PRs ready is the owner's decision about
-the repo, like intent; a workflow that happens to listen for `ready_for_review` (a labeller, a
-notifier) is not that decision, and the line is what lets the owner roll it out one repo at a
-time. It works in either kind of `.roadmap`. Run the script in this skill's own directory with
+**The opt-in is a `verify: ready-for-review` line in the repo's `.roadmap`**, in either kind of
+`.roadmap` — never detection of a workflow alone. Run the script in this skill's own directory with
 `bash` — not `sh`, and not relying on its exec bit surviving an unzip — from anywhere in the
 checkout:
 
@@ -542,6 +544,7 @@ When the loop converges (or hits the safety cap), report:
 7. **Build/tests** — final status, and anything that could not be executed in this environment.
 8. **Pushed** — the commit per round, the final head, and the **PR URL**, saying whether the
    PR already existed or `/ship-now` opened it at the end (*When the loop ends*).
+   **Every spec criterion still `no evidence yet`** at the end of the loop, by number and text.
 9. **Ready for review** — skipped, saying why: a Mac, an environment §2 could not place, or the
    surface could not be measured; else the opt-in script's answer, and then one of: left a draft
    (not opted in, an unrecognised `verify:` value, no default branch, or no `ready_for_review`
