@@ -49,11 +49,13 @@ gh pr list --state all --limit 1000 --json number,headRefName,url \
   --jq '.[] | select(.headRefName | startswith("41-"))'  # every branch of the item
 ```
 
-Elsewhere, filter `list_pull_requests`, or `gh api --paginate
-'repos/<owner>/<repo>/pulls?state=all&per_page=100'`, on `.head.ref` the same way. Alias `RM-27` → `rm-27-`.
+Elsewhere, filter `list_pull_requests` (state all, every page) or `gh api --paginate
+'repos/<owner>/<repo>/pulls?state=all&per_page=100'` on `.head.ref` the same way. An alias
+`RM-27` also matches `rm-27-`.
 
-**A search hit counts only if its own body has a line matching** `^Refs ([^ /]+/[^ #]+)?#41([^0-9]|$)`
-(`gh pr view <n> --json body`, or the PR read); one that merely mentions the item is dropped.
+**A search hit counts only if its own body has a line matching**
+`^Refs (<owner>/<repo>)?#41([^0-9]|$)`, with this repo's own owner and name (`grep -E`, per line,
+on `gh pr view <n> --json body` or the PR read); one that merely mentions the item is dropped.
 
 Add the issue's **Delivered comment** (`<!-- sidebar:delivered -->`) — its `**Pull request:**` line
 and any `**Other pull request:**` lines — and its **`**Draft pull request:**` comments**. Those two
@@ -62,8 +64,8 @@ each candidate **in the repo its URL names** (`pull_request_read`, or `gh pr vie
 <owner>/<repo> --json state,isDraft,mergedAt,mergeCommit,baseRefName,url,title`).
 
 A PR counts as merged only on `state: MERGED` with a `mergedAt` and `mergeCommit` (`gh pr view`),
-or `merged: true` (REST, `pull_request_read`). Capture its
-**URL**, **merge commit sha**, **`mergedAt`** and **base branch**. Then:
+or `merged: true` (REST, `pull_request_read`). Capture its **URL**, **merge commit sha**,
+**`mergedAt`** and **base branch**. Then:
 
 - **Merged into its own repo's default branch** → §3. For this repo:
   `git remote show origin | sed -n 's/.*HEAD branch: //p'`. For another:
