@@ -23,6 +23,10 @@ gh issue list --state all --search '<key words from the request>' --limit 10
 Or `search_issues` with `repo:<owner>/<repo> <key words>`. **Show near matches** — number, title,
 state — before creating anything. If one plainly covers the request, do not create a second item:
 
+- **This session already checked it in** — the latest `<!-- sidebar:start -->` comment's
+  `session:` is yours (`CLAUDE_CODE_SESSION_ID` on a Mac; cloud: `session_<id>` from
+  `CLAUDE_CODE_REMOTE_SESSION_ID=cse_<id>`), with `in-progress` and `intent:now` on → say so, write
+  nothing. Anything else → the next bullet.
 - **This session is already building it** (the `now` test in §2) → invoke `/roadmap-checkin` with
   that issue number, so the work gets its three marks. If `/roadmap-checkin` is not installed, §5's
   fallback applies: add `in-progress` and `intent:now` to the existing issue, and print the comment

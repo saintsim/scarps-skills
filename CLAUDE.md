@@ -68,6 +68,7 @@ The shapes a skill here writes are parsed elsewhere, and a change touches every 
 | `plan-review/SKILL.md` (*Spec mode*) | here | writes the reviewer's `spec` stage and any revised spec |
 | `roadmap-item/stage.md`, `review-loop/stage.md`, `swift-verify/stage.md`, `swift-verify-ui/stage.md`, `roadmap-checkin/SKILL.md` | here | write the build's **stage** comments (`<!-- sidebar:stage -->`) |
 | `roadmap-item/issues.md` | here | writes the **Delivered** comment (`<!-- sidebar:delivered -->`) |
+| `ship-now/SKILL.md` (§8, *The spec*) | here | reads the **spec** comment into the PR body |
 | `Parsing/`, `Model/Models.swift` | [saintsim/SidePocket](https://github.com/saintsim/SidePocket) | reads them on the phone |
 
 **Never change a shape in one of them alone.** The marker, the yaml fence and the key names are
