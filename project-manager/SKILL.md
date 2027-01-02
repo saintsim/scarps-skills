@@ -117,12 +117,12 @@ owner to pass it on. Then:
 - `ListAgents` to see who is there, and copy a name exactly as its row prints it.
 - `SendMessage` with that name and a message that **stands on its own**: say that it comes from the
   `<project name>` manager, what you need, and why. The peer has none of your context.
-- A reply may come much later, and a cloud session's may never come: do not wait on one.
+- A reply may come much later, or never: do not wait on one.
 
 What to send:
 
-- **Do**: tell every session you brief to send its questions to you, by your name as `ListAgents`
-  prints it, not to the owner; a permission prompt stays the owner's; pass on what the owner asked you to
+- **Do**: tell every session you brief to send its questions to you, by your name as the board or
+  `ListAgents` gives it, not to the owner, and that a permission prompt stays the owner's; pass on what the owner asked you to
   pass on; tell a session a sibling is building on the same files; ask a session for its status when the board cannot say; tell sessions when the Mac is
   free for a heavy build, if the owner has asked you to queue them.
 - **Do not**: tell a session to merge, mark ready, close an issue or change an intent; start work on
