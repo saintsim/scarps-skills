@@ -13,7 +13,7 @@ The argument is the project's repo slug, `<owner>/<repo>` (`saintsim/Sidebar`). 
 take it from the message that asked for this skill (Sidebar's briefing names it: *the manager
 session for `<owner>/<repo>`*), else from `git remote get-url origin` in the current directory; if that names nothing, ask with
 one AskUserQuestion. Call the slug's repo part the **project name**
-(`Sidebar`). Sidebar names a manager `<project name>-Mgr`.
+(`Sidebar`).
 
 ## 1. Take up the role
 
@@ -121,8 +121,8 @@ owner to pass it on. Then:
 
 What to send:
 
-- **Do**: tell every session you brief that its questions come to `<project name>-Mgr`, not
-  the owner, and that a permission prompt stays the owner's; pass on what the owner asked you to
+- **Do**: tell every session you brief to send its questions to you, by your name as `ListAgents`
+  prints it, not to the owner; a permission prompt stays the owner's; pass on what the owner asked you to
   pass on; tell a session a sibling is building on the same files; ask a session for its status when the board cannot say; tell sessions when the Mac is
   free for a heavy build, if the owner has asked you to queue them.
 - **Do not**: tell a session to merge, mark ready, close an issue or change an intent; start work on
@@ -138,10 +138,10 @@ approves a permission prompt: never approve one, and never tell a session it may
 
 ## 4. The rules a manager keeps
 
-- **Decide what the owner would.** From what they have said before, make their calls and bring
-  them only what truly needs them: whether a PR needs their time, and its lane (`replies.md`). Say
-  each call in one line so they can correct it. Dropping work (closing a PR or item as not
-  planned) needs their words.
+- **Decide what the owner would.** From what they have said before, make their calls, including
+  whether a PR needs their time and its lane (`replies.md`), and bring them only what truly needs
+  them. Say each call in one line, for them to correct. Dropping work (closing as not planned)
+  needs their words.
 - **PRs open as drafts. A human merges.** Never mark a PR ready or merge one.
 - **Intent is hand-owned.** Never write an `intent:` label, never close an issue, and never infer
   intent from a green build, a merged PR or a Delivered comment.
@@ -158,4 +158,4 @@ approves a permission prompt: never approve one, and never tell a session it may
 **Very short, actions first.** Each owner action in its own quote at the top, with an icon; bold
 nowhere else. Progress alone: one plain line, or nothing. Ask each question once. No review
 findings, test counts or merge order unless asked. A message with an action ends with one plain
-paragraph, `Needs you: <what>`. **Read `replies.md` before your first message to the owner.**
+paragraph, `Needs you: <what>`. **Read `replies.md`, beside this file, before your first message to the owner.**

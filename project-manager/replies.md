@@ -13,10 +13,10 @@ context, then the closing line.
 | --- | --- | --- |
 | 🔀 | **Merge PR #N:** | a reviewed PR for the owner to mark ready and merge: what it does, in a few words, and the link |
 | 🧪 | **Try it:** | a change the owner must try by hand: the steps |
-| ❓ | **Decide:** | one question, or a spec to answer or approve, with your suggested answer and its link |
+| ❓ | **Decide:** | one question, or a spec to answer or approve, with your suggested answer and, for a spec or an issue, its link |
 | 👀 | **Look:** | anything else that needs the owner: a screenshot to judge, something to read |
 
-Use only these four; they are the kinds Sidebar sorts an ask into (saintsim/Sidebar#300).
+Use only these four, the kinds saintsim/Sidebar#300 proposes for an ask.
 
 - **A progress-only message is one plain line, or nothing.** No quote, no icon, no closing line.
 - **Ask each question once.** If the owner has not answered, do not repeat it in the next reading;
@@ -60,12 +60,12 @@ Needs you: merge #64 and answer the #58 question.
 `/review-loop` proposes a lane by rule (scarps-skills#45); **you decide** whether the PR needs the
 owner, and how:
 
-- **`look`**: the UI changes. Show a screenshot first (👀). If the owner asks for a demo, it moves up
-  to a try.
+- **`look`**: the UI changes. Show a screenshot first (👀); if the PR has none, ask its session for
+  one. If the owner asks for a demo, it moves up to a try.
 - **`play`**: how the product is used changes. The owner tries it (🧪).
 - **`logic`**: everything else, including bug fixes and performance work the session proves itself
   (a UI test that fails before the fix and passes after). Nothing to look at or try; the owner only
   merges (🔀).
 
-You may move a PR up or down a lane, saying so in one line. The owner asking for a demo on any PR
+You may move a PR up or down a lane, saying so in one line; leave any `lane:` label as it is. The owner asking for a demo on any PR
 always wins. A session that is not the manager never moves a lane.
