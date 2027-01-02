@@ -23,23 +23,12 @@ re-explain each time.
 
 ## Touch points
 
-Two **planned** stops: **Gate 1**, the spec (§4), before building; and **Gate 2** after building,
-so the user can test. Neither comes before §2: the pick-up is marked on
-the issue first, so even a run that stops at Gate 1 is already visible on the board. Beyond those
-two, stop only where a step says stop — otherwise run unattended: don't ask permission to read,
-comment, branch, implement, or fix your own build breaks. If the opening message waives the second
-gate — "don't wait for me to test", "go all the way through", or equivalent — **skip Gate 2**: say
-so at the start and run §8 straight into §9. **Neither a waiver nor a cloud session skips Gate 1's
-stop** (`spec.md` §5).
-
-**On a cloud session Gate 2 is skipped without being asked.** §2 has already measured the surface
-for the start comment; when it came out **`surface: web`**, the owner is on claude.ai or the phone,
-has nothing local to test, and reads the change on the PR only once it has been reviewed — so a
-stop at Gate 2 asks a question whose answer is always *ship it and review it*. Say so as soon
-as §2 has measured it — the run goes straight through to a reviewed draft PR — then run §8
-straight into §9. **`surface: local` keeps the gate**, and so does an opening message on the web
-asking to stop for testing. Never decide this from anything but §2's measurement: a guessed
-`web` on a Mac ships work the owner meant to try first.
+One **planned** stop: **Gate 1**, the spec (§4), before building, and never before §2: the
+pick-up is marked on the issue first, so even a run that stops at Gate 1 is already visible on the
+board. Beyond it, stop only where a step says stop — otherwise run unattended: don't ask permission
+to read, comment, branch, implement, fix your own build breaks, ship or push. **There is no stop
+for the owner to test, on any surface**: after §7 the run goes through §8 into §9 to a reviewed
+draft PR, and the Delivered comment's *Try it* says what there is to try.
 
 ---
 
@@ -323,34 +312,26 @@ Run the **unit tests**. **Do not run UI tests** — the owner runs them — unle
 equivalent wherever slow suites sit behind a separate target, marker or tag.
 
 **Builds and tests are non-blocking.** If the toolchain misbehaves, make one honest attempt, then
-report exactly what failed and hand back, saying which of compile / test-compile / unit / UI ran.
+carry on, saying in the Delivered comment which of compile / test-compile / unit / UI ran and what failed.
 Fix what you break; pre-existing failures are confirmed on `origin/<default-branch>` and reported as
 such. **After fixing a bug, revert the fix and re-run** — if the suite still passes, nothing pins it.
 
-## 8. Gate 2 — hand back for the user to test
+## 8. Commit — then straight on
 
-**A Mac only, unless the owner asked for it** — on a cloud session, commit on the branch and go
-straight to §9 (*Touch points*); what this section would have reported goes in the final report
-instead.
+Commit on the branch and go straight into §9. When the spec's lane is `look`, first take the
+*before* (the default branch) and *after* (this branch) screenshots and commit them under
+`docs/screenshots/<N>-<slug>/`, so the reviewer reads them; a review round that changes what they
+show retakes them. Nothing is committed after review for *Try it*.
 
-Commit on the branch, **read `stage.md` beside this file and post the `testing` stage it gives**,
-then **stop** and report: the **item** (number, alias, title, what it asked
-for) and **branch**; **what changed**, by file or area; **verification** — every command and its
-actual result, and anything you couldn't run; **how to try it**; **decisions and open points**; and
-**what happens next** — on their go-ahead `/ship-now` opens the draft PR, `/review-loop` then reviews
-what is on it, and the Delivered comment lands last; and — on a Mac — that "don't wait for me to
-test" runs straight through next time.
+**The owner's verdict, whenever it comes, is a stage: read `stage.md` beside this file.** A
+reported problem after Delivered: post its `failed` stage, then — a session that is not the one
+which delivered posts its own start comment (§2) — put `in-progress` back on, fix on the same
+branch, verify (§7), push, run `/review-loop` again, then post a new Delivered comment (step 3),
+which takes `in-progress` off again (step 4). Never edit the old one.
 
-Do **not** run `/ship-now` or `/review-loop` yet — the evidence must describe the code that ships. If
-the user reports a problem, fix it on the same branch, re-verify, and hand back again — the gate
-repeats; the skill does not restart.
+## 9. Ship, review, deliver
 
-**Read `stage.md` beside this file before you record the owner's verdict.**
-
-## 9. On the go-ahead — ship, review, deliver
-
-Reached on the owner's go-ahead at Gate 2, or straight from §8's commit when the gate was skipped
-(a cloud session, or a waiver). **Run all four steps without stopping to ask**, whichever way you came in.
+Reached straight from §8's commit. **Run all four steps without stopping to ask.**
 Never "shall I ship?" and never "shall I push the review's fixes?": both answers are already
 written below.
 
@@ -362,9 +343,6 @@ loop is clean, and nobody merges a draft. On a cloud session in a repo whose def
 `.roadmap` says `verify: ready-for-review`, `/review-loop` marks the PR ready after the final push,
 so the repo's check runs on reviewed code; everywhere else, a Mac included, it stays a draft. Either
 way **nothing here merges**.
-
-**After a go-ahead that tested it, read `stage.md` beside this file and post the owner's
-`verified` stage first.**
 
 1. **`/ship-now`** — re-lints, updates docs, commits, pushes and opens the **draft** PR. `/ship-now` §8
    owns the title (it mirrors the commit subject); do not impose one here, and never a hardcoded
@@ -419,8 +397,22 @@ way **nothing here merges**.
 
    <the measured evidence and decisions; each spec criterion the PR's checklist still marks
    `no evidence yet`; the lane and tier `/review-loop` proposed, with its reasons and any label it
-   raised over another; anything the review deferred>
+   raised over another; anything the review deferred; then Try it>
    ```
+
+   **Try it**, below the PR line and in no ```` ```yaml ```` fence, by the PR's `lane:` label now,
+   else the spec's `lane`:
+   - **`lane:play`**, or no lane at all (say so) — numbered steps, each naming the spec Behaviour
+     criterion it shows (else the issue's *Done when* line, else the body), with the exact command or build. Each
+     says whether the session ran it; one it could not run says "not run" and why, its command
+     checked against the code, never guessed.
+   - **`lane:look`** — the §8 screenshots, by full blob URL on the branch. Any not taken — the lane
+     became `look` after §8, or the picture could not be made — say so, and give steps as for `play`.
+   - **`lane:logic`** — one line: nothing to try, and how the session proved it.
+
+   Ask nobody to test, and send nothing to the manager: where the project has one, it reads this
+   and decides whether the PR needs the owner; with none, the owner does. The owner asking for a
+   demo wins.
 
    **On a cloud session in an opted-in repo, the evidence says what happened to the PR's check**:
    marked ready, with every run's URL and the outcome `/review-loop` reported — green; red, fixed
@@ -477,9 +469,9 @@ way **nothing here merges**.
 The item and what shipped; the branch and **PR URL**; the verification actually run, with results;
 the review-loop verdict; on a cloud session in an opted-in repo, that the PR was **marked ready**
 and what its check reported (or that it could not be marked ready and the owner was asked to) — on a
-Mac, that the check was skipped and the PR left a draft; on a run that skipped Gate 2, everything §8
-would have reported — above all **decisions and open points** and **how to try it** — since this
-report is the first time the owner sees the work; the start, spec, stage and Delivered comment
+Mac, that the check was skipped and the PR left a draft; what changed, by file or area; the lane
+and *Try it*; above all **decisions and open points** — since this report is the first time the
+owner sees the work; the start, spec, stage and Delivered comment
 URLs; anything deferred or out of scope; and that **the PR is a draft — or marked ready, on a cloud session in an
 opted-in repo — and the issue stays open until the owner merges it and runs `/roadmap-done`**. Then
 **name the item you would pick up next and why** — one line, from open issues whose dependencies are
@@ -490,11 +482,10 @@ word to `/roadmap-edit`); this skill does not.
 
 If a branch `<N>-*` or `rm-NN-*` for this item exists, locally or on the remote, don't start again.
 Work out where it got to — `git log`, `git status`, `gh pr list --head <branch>` or
-`list_pull_requests`, the issue's comments — say so, and rejoin: still implementing, waiting at
-Gate 2, reviewed but unshipped, or shipped with the Delivered comment outstanding. **A resume is a
+`list_pull_requests`, the issue's comments — say so, and rejoin: still implementing, built but
+unshipped, reviewed, or shipped with the Delivered comment outstanding. **A resume is a
 pick-up: post a new start comment (§2) with `branch:` set and the paragraph stating the real
 state**, and make sure `in-progress` is on. Never edit the earlier comment. **Read the spec comments
-and stages and act as `spec.md` §7 says**; the latest build stage's `sha` says how far it got. Past Gate 2, pick up at the matching step of §9 — and a
-resume on a cloud session that finds the item waiting at Gate 2 goes on into §9 too, since that gate
-is not for the web (*Touch points*). Say in the report that the earlier session stopped for a local
-test that was never recorded as done.
+and stages and act as `spec.md` §7 says**; the latest build stage's `sha` says how far it got. A
+branch an older session left waiting at Gate 2 (its newest build stage is `testing`) rejoins at §9
+on every surface, through §7 first if its head has moved past that stage's `sha`; say in the report that its test was never recorded.

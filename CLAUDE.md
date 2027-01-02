@@ -47,14 +47,14 @@ force-push, which rewrites what the reviewer and the PR are both reading. Before
 merges in the latest default branch if the branch is behind — a merge, for the same reason — so
 the reviewer reads the diff that would merge.
 
-**The cloud runs straight through Gate 2; a Mac stops to test.** Neither skips a spec that stops
-for the owner (`roadmap-item/spec.md` §5). Gate 2 exists so the owner can try a
-change on the machine that built it. On claude.ai or the phone app there is nothing local to try,
-and the owner reads the work on its PR once it is reviewed — so a cloud session skips the gate and
-hands over a reviewed draft PR, and `/review-loop` itself ends by putting the reviewed code on a
-draft PR (pushing, or running `/ship-now` when there is none) on every surface — then, on a cloud
-session in an opted-in repo, marking it ready (*Conventions*). **Neither ever asks whether to ship
-or push**: those questions have one answer, and asking only parks the session.
+**Every surface runs straight through to a reviewed draft PR.** Gate 2, the Mac's stop for the
+owner to test before the PR, went in #46: it cost the owner a touch on every item whatever it
+changed, before review could still change it. Now the Delivered comment's *Try it* says, by lane,
+what there is to try, and the project's manager decides whether the PR needs the owner. A spec that
+stops for the owner still stops on every surface (`roadmap-item/spec.md` §5). `/review-loop` ends
+by putting the reviewed code on a draft PR (pushing, or running `/ship-now` when there is none) —
+then, on a cloud session in an opted-in repo, marking it ready (*Conventions*). **No session ever
+asks whether to ship or push**: those questions have one answer, and asking only parks the session.
 
 ## The start, spec, stage and Delivered comments are a contract shared with other repos
 
@@ -80,13 +80,12 @@ it without anyone posting *back to building*. Its writers, each at the moment th
 
 | `stage` | Written by | When |
 | --- | --- | --- |
-| `testing` | `/roadmap-item` | Gate 2, as it hands back for the owner to test — only when the gate actually runs: a Mac, or a cloud session asked to stop |
 | `reviewed` | `/review-loop` | once the reviewed code is on a PR whose item resolves — inside `/roadmap-item` or run by hand |
 | `verified`, `by: swift-verify` | `/swift-verify`, `/swift-verify-ui` | the end of a run, or `/swift-verify-ui`'s first red UI suite, on a clean tree |
 | `verified`, `by: owner` | the session the owner tells — `/roadmap-item`, `/review-loop` or `/roadmap-checkin` | the owner saying they tested it and it is good (`clean`), or reporting a problem (`failed`) |
 
 **`by: owner` is written only on the owner's own words.** Verification is theirs, like intent — not
-a green build, a clean review, a skipped Gate 2, a green ready-for-review check or a passing
+a green build, a clean review, a Delivered comment, a green ready-for-review check or a passing
 `/swift-verify`. *Awaiting your verification* is never posted at all: the board derives it from the
 latest stage and its `sha`. Where a writer cannot resolve an issue, it says so in its report and
 posts nothing.

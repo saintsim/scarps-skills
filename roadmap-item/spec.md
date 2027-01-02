@@ -112,8 +112,7 @@ build, post their `approved` (§5) noting it was unreviewed.
 
 **Stop** if the final spec has questions above 0 (or a `questions` verdict), `visible: true`,
 `tier: high` or `size: L` — the same four that make the board read *spec awaiting you*. **On every
-surface, whatever the opening message waived**: those skip Gate 2, not this. Say in one line what
-you need, with the spec's URL, and build nothing beyond §2's mockup. **Never proceed on the defaults
+surface, whatever the opening message says.** Say in one line what you need, with the spec's URL, and build nothing beyond §2's mockup. **Never proceed on the defaults
 after a wait** — silence, a resume or a new day is not the owner's word.
 
 Record the owner's answer as a `spec` stage, `by: owner`, naming the spec answered, `session` as in
@@ -155,8 +154,8 @@ the PRs to merge first.
 ## 6. Earning its keep — for the owner, not a session
 
 For the fortnight before this file merged and the fortnight after, count per merged `Refs #N` PR
-the follow-up rounds: Gate 2 repeats after a reported problem, plus owner-requested pushes after
-Delivered. Group by `size`; where a size's count does not fall, the owner may drop the spec for it.
+the follow-up rounds: owner-reported problems, before or after Delivered, plus owner-requested
+pushes after Delivered. Group by `size`; where a size's count does not fall, the owner may drop the spec for it.
 
 ## 7. Resuming
 

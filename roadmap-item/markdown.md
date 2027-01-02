@@ -17,26 +17,11 @@ re-explain each time.
 
 ## Touch points
 
-Two **planned** stops: **Gate 1** before building, only if the item is too thin to build from; and
-**Gate 2** after building, so the user can test. Beyond those, stop only where a step below says stop
-— otherwise run unattended: don't ask permission to read, branch, implement, or fix your own build
-breaks.
-
-If the user's opening message waives the second gate — "don't wait for me to test", "go all the way
-through", "don't stop", or anything equivalent — **skip Gate 2** and run straight on: say at the
-start that you're doing so, and when you reach the end of §7 read `after-go-ahead.md` from this
-skill's own directory and continue there.
-
-**On a cloud session Gate 2 is skipped without being asked**, the same way: the owner on claude.ai
-or the phone has nothing local to test and reads the change on the PR once it has been reviewed.
-This flow posts no start comment, so it measures the surface itself — **run the surface test in
-`issues.md` §2** (this skill's own directory; the test's other home is `roadmap-checkin/SKILL.md`
-§3, and it is never copied here) and stop at its
-measurement, posting nothing. **`surface: web` → skip the gate**, and say at the start that the run
-goes straight through to reviewed draft PRs (the code PR marked ready where its repo opts in).
-**`surface: local` → keep it.** Where that test reaches its *stop and ask* rule, **keep the gate**
-instead: the stop at Gate 2 is itself the question, and a guess of `web` on a Mac would ship work
-the owner meant to try first. An opening message asking to stop for testing keeps it on the web too.
+One **planned** stop: **Gate 1** before building, only if the item is too thin to build from.
+Beyond it, stop only where a step below says stop — otherwise run unattended: don't ask permission
+to read, branch, implement, fix your own build breaks, ship or push. **There is no stop for the
+owner to test, on any surface**: at the end of §7 read `after-go-ahead.md` from this skill's own
+directory and carry on there, to reviewed draft PRs.
 
 ---
 
@@ -178,7 +163,7 @@ fallback worth stating because it hides a trap:
 
 ### Which tests to run
 
-Run the **unit tests**. **Do not run UI tests** — they are slow and the owner runs them himself. **The
+Run the **unit tests**. **Do not run UI tests** — they are slow and the owner runs them. **The
 one exception: if your diff touched a UI test, run that suite.** **Compile them either way** —
 `build-for-testing` builds every test target without running anything.
 
@@ -205,36 +190,19 @@ Fix what you break. Pre-existing failures aren't yours to fix — confirm they a
 > owner reversed that. Follow this section, and **tell the user which repo's `CLAUDE.md` is stale** so
 > it is fixed at the source rather than overridden every session.
 
-## 7. Gate 2 — hand back for the user to test
+## 7. Commit — then straight on
 
-**A Mac only, unless the owner asked for it** — on a cloud session, commit on the branch, read
-`after-go-ahead.md` and carry on there (*Touch points*); what this section would have reported goes
-in its final report instead.
-
-Commit your work on the branch, then **stop** and report: the **item** (id, title, project, what it
-asked for) and **branch**; **what changed**, by file or area; **verification** — every command run and
-its actual result, and anything you couldn't run; **how to try it** — what to run, open, look at;
-**decisions and open points**, including anything left out of scope; and **what happens next** — that
-on their go-ahead you'll run `/ship-now` to open the draft PR, then `/review-loop` over that PR, then
-prepare the Open-Road draft PR, and — on a Mac — that "don't wait for me to test" runs straight
-through next time.
-
-Do **not** run `/ship-now`, `/review-loop`, or touch Open-Road yet — the evidence must describe the code
-that actually ships.
-
-**On the go-ahead, read `after-go-ahead.md` from this skill's own directory and follow it** — it
-carries §8 (ship then review), §9 (the Open-Road change) and the final report. If the user reports a
-problem instead, fix it on the same branch, re-verify, and hand back again — the gate repeats; the
-skill does not restart.
+Commit your work on the branch, then **read `after-go-ahead.md` from this skill's own directory and
+follow it** — it carries §8 (ship then review), §9 (the Open-Road change) and the final report. If
+the owner later reports a problem, fix it on the same branch, re-verify, push, and run
+`/review-loop` again.
 
 ## Resuming a part-finished item
 
 If a branch named `rm-<id>-*` already exists in either repo, don't start again. Work out where it got
 to — `git log`, `git status`, `git worktree list`, `gh pr list --head <branch>` — say so, and rejoin:
-still implementing, waiting at Gate 2, reviewed but unshipped, or shipped with the roadmap half
-outstanding. Rejoining past Gate 2 means reading `after-go-ahead.md` and picking up at the matching
-step — and so does a resume on a cloud session that finds the item waiting at Gate 2. Say in the
-report that the earlier session stopped for a local test that was never recorded as done.
+still implementing, reviewed but unshipped, or shipped with the roadmap half outstanding. A branch
+built but with no PR rejoins at `after-go-ahead.md` §8; past that, at the matching step.
 
 A leftover worktree from an earlier run of *this* item is yours to reuse or remove. One belonging to
 another item or session is not — leave it, and pick a branch name that doesn't collide.
