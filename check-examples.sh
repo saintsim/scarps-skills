@@ -9,8 +9,8 @@
 #   <!-- sidebar:delivered -->  → parse_delivered_comment, which must also read a branch, and the
 #                                 PR when the `**Pull request:**` line names a real one
 # Every .md in this checkout is searched — tracked or new, the README included. A marker quoted
-# inline in prose is not an example and is skipped. A line that starts like a marker but is not
-# the marker line of a checked example — a typo, no fence, a blockquote, text after the marker —
+# inline in prose is not an example and is skipped. A line holding something like a marker that is
+# not the marker line of a checked example — a typo, no fence, a blockquote, text around it —
 # fails, as does a fence holding two markers: either would otherwise go unchecked without a word.
 # That includes an untracked scratch file, a spec draft say, left in the checkout: move it out.
 #
@@ -235,8 +235,9 @@ for rel in paths:
         report.append(f"ok    {rel}:{line}  {kind}" if ok else f"FAIL  {rel}:{line}  {kind} — {reason}")
 
 checked = len(report)
-print("\n".join(report))
-print()
+if report:
+    print("\n".join(report))
+    print()
 if not checked:
     print("No marked examples found — the search itself is broken, or the markers moved.")
     sys.exit(1)
