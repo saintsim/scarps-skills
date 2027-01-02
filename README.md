@@ -136,6 +136,12 @@ shows up without anyone remembering to say so. A writer that cannot resolve a ro
 `.roadmap` with `kind: github-issues`, no `<N>-` branch or `Refs #N`, an unlabelled issue) posts
 nothing and says so in its report.
 
+`./check-examples.sh` feeds every marked start, stage, spec and Delivered example in this repo's
+markdown, this README's included, to Sidebar's own parsers, read from a Sidebar checkout's
+`origin/main` (`--sidebar DIR`, `$SIDEBAR_DIR`, or a clone beside this one). It exits 1 on any
+example Sidebar would drop; with no checkout or no Python 3.11+ — a cloud session — it checks
+nothing and exits 2.
+
 ### Roadmap loop
 
 A code repo says where its roadmap lives with a `.roadmap` file at its root, and there are two
