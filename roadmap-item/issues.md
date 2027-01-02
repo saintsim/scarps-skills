@@ -321,13 +321,14 @@ such. **After fixing a bug, revert the fix and re-run** — if the suite still p
 Commit on the branch and go straight into §9. When the spec's lane is `look`, first take the
 *before* (the default branch) and *after* (this branch) screenshots and commit them under
 `docs/screenshots/<N>-<slug>/`, so the reviewer reads them; a review round that changes what they
-show retakes them. Nothing is committed after review for *Try it*.
+show retakes them. One that cannot be taken is not a stop: *Try it* says so. Nothing is committed
+after review for *Try it*.
 
 **The owner's verdict, whenever it comes, is a stage: read `stage.md` beside this file.** A
 reported problem after Delivered: post its `failed` stage, then — a session that is not the one
 which delivered posts its own start comment (§2) — put `in-progress` back on, fix on the same
-branch, verify (§7), push, run `/review-loop` again, then post a new Delivered comment (step 3),
-which takes `in-progress` off again (step 4). Never edit the old one.
+branch, verify (§7), push, run `/review-loop` again, then post a new Delivered comment (§9 step 3),
+which takes `in-progress` off again (§9 step 4). Never edit the old one.
 
 ## 9. Ship, review, deliver
 
@@ -335,11 +336,8 @@ Reached straight from §8's commit. **Run all four steps without stopping to ask
 Never "shall I ship?" and never "shall I push the review's fixes?": both answers are already
 written below.
 
-**`/ship-now` runs first, then `/review-loop`.** The order is deliberate: shipping first puts the work
-on a **draft** PR, so the reviewer reads the same diff a human would, the evidence and the review
-both hang off something with a URL, and a session that dies mid-review leaves the code pushed rather
-than stranded in a working tree. The draft PR is the point — nothing is ready for review until the
-loop is clean, and nobody merges a draft. On a cloud session in a repo whose default branch's
+**`/ship-now` runs first, then `/review-loop`**, so the reviewer reads the diff on a **draft** PR
+and a session that dies mid-review leaves the code pushed. On a cloud session in a repo whose default branch's
 `.roadmap` says `verify: ready-for-review`, `/review-loop` marks the PR ready after the final push,
 so the repo's check runs on reviewed code; everywhere else, a Mac included, it stays a draft. Either
 way **nothing here merges**.
@@ -397,16 +395,20 @@ way **nothing here merges**.
 
    <the measured evidence and decisions; each spec criterion the PR's checklist still marks
    `no evidence yet`; the lane and tier `/review-loop` proposed, with its reasons and any label it
-   raised over another; anything the review deferred; then Try it>
+   raised over another; anything the review deferred>
+
+   **Try it**
+   <by lane, below>
    ```
 
    **Try it**, below the PR line and in no ```` ```yaml ```` fence, by the PR's `lane:` label now,
-   else the spec's `lane`:
+   else the spec's `lane`. With no spec, a `lane:logic` label is only `lane-and-tier.sh`'s default:
+   treat it as no lane.
    - **`lane:play`**, or no lane at all (say so) — numbered steps, each naming the spec Behaviour
-     criterion it shows (else the issue's *Done when* line, else the body), with the exact command or build. Each
-     says whether the session ran it; one it could not run says "not run" and why, its command
+     criterion it shows (else the issue's *Done when* line, else the body), with the exact command
+     or build. Each says whether the session ran it; one it could not run says "not run" and why, its command
      checked against the code, never guessed.
-   - **`lane:look`** — the §8 screenshots, by full blob URL on the branch. Any not taken — the lane
+   - **`lane:look`** — the §8 screenshots, by full blob URL at the head's sha, which outlives the branch. Any not taken — the lane
      became `look` after §8, or the picture could not be made — say so, and give steps as for `play`.
    - **`lane:logic`** — one line: nothing to try, and how the session proved it.
 

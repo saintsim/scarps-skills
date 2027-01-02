@@ -180,8 +180,8 @@ Do the equivalent wherever slow end-to-end suites sit behind a separate target, 
 tests in the repo → the carve-out doesn't apply; run what it has.
 
 **Builds and tests are non-blocking.** If the simulator or toolchain misbehaves, make one honest
-attempt to clear it, then report exactly what failed and hand back. Say which of compile /
-test-compile / unit tests / UI tests actually ran, and which did not and why.
+attempt to clear it, then carry on, saying in the final report what failed and which of compile /
+test-compile / unit / UI tests ran, and why the rest did not.
 
 Fix what you break. Pre-existing failures aren't yours to fix — confirm they also fail on
 `origin/<default-branch>` and report them as pre-existing.
@@ -201,7 +201,7 @@ the owner later reports a problem, fix it on the same branch, re-verify, push, a
 
 If a branch named `rm-<id>-*` already exists in either repo, don't start again. Work out where it got
 to — `git log`, `git status`, `git worktree list`, `gh pr list --head <branch>` — say so, and rejoin:
-still implementing, reviewed but unshipped, or shipped with the roadmap half outstanding. A branch
+still implementing, built but unshipped, reviewed, or shipped with the roadmap half outstanding. A branch
 built but with no PR rejoins at `after-go-ahead.md` §8; past that, at the matching step.
 
 A leftover worktree from an earlier run of *this* item is yours to reuse or remove. One belonging to
