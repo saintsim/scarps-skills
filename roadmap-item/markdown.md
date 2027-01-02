@@ -202,7 +202,7 @@ the owner later reports a problem, fix it on the same branch, re-verify, push, a
 If a branch named `rm-<id>-*` already exists in either repo, don't start again. Work out where it got
 to — `git log`, `git status`, `git worktree list`, `gh pr list --head <branch>` — say so, and rejoin:
 still implementing, built but unshipped, reviewed, or shipped with the roadmap half outstanding. A branch
-built but with no PR rejoins at `after-go-ahead.md` §8; past that, at the matching step.
+built with no PR rejoins at `after-go-ahead.md` §8; past that, at the matching step.
 
 A leftover worktree from an earlier run of *this* item is yours to reuse or remove. One belonging to
 another item or session is not — leave it, and pick a branch name that doesn't collide.
