@@ -57,7 +57,8 @@ Fable returned CLEAN after three rounds; one finding deferred as #57.
   `NEEDS_WORK`.
 
 **A clean review is not a verification**, and asks nobody to test: where a manager exists it reads
-the Delivered comment's *Try it* and decides whether the owner is needed. Only if the owner says, in
+the Delivered comment's *Try it* and decides whether the owner is needed; with none, the owner
+reads it. Only if the owner says, in
 their own words, that they tested it and it is good, post
 their stage at the head they tested (ask if it has moved); a reported problem is `verdict: failed`,
 headed **Verified** · by the owner · failed:
