@@ -10,7 +10,7 @@ every project picks the skills up automatically.
 
 | Skill | Invoke | What it does |
 | --- | --- | --- |
-| [`roadmap-item`](roadmap-item/SKILL.md) | `work on #41` / `work on RM-25` / `/roadmap-item #41` | Picks up a roadmap item by bare id and builds it in whichever code repo you're standing in. Reads the repo's `.roadmap` and follows one of two flows: **`kind: github-issues`** ([`issues.md`](roadmap-item/issues.md)) — the item is an issue on the code repo, a migrated one also answers to its old `RM-NN` alias, and the skill **posts a start comment, adds `in-progress` and sets `intent:now` the moment the item resolves** — before reading it in depth, before any question and before branching — so the pick-up is visible from any machine within its first minute and the board stops drawing work-in-hand as queued; or **Open-Road markdown** ([`markdown.md`](roadmap-item/markdown.md)) — resolves the project from the pointer (or a companion repo's remote against each item's `repos:`). Either way: read the item and its authorities, then — on the issues flow — **post a reviewed spec on the issue before any code** ([`spec.md`](roadmap-item/spec.md)), which **stops for you only when it asks a question, changes what you see, is high-tier or is L**, on every surface, and never builds on its defaults; on the markdown flow, ask only if the item is too thin. **Where the project has a manager session** (Sidebar names one, or `ListAgents` lists `<repo>-Mgr`), a question only you can answer goes to it with `SendMessage` rather than to you; the spec stop, Gate 2 and permission prompts stay in the session's own chat. Then branch off the freshly fetched default branch, implement, **build and run the unit tests**, stop for you to test — **on a Mac only**, posting a **`testing` stage comment** so the board reads *awaiting your verification*, and recording your go-ahead as a `verified`, `by: owner` stage: on claude.ai or the phone app there is nothing local to test, so it runs straight through and hands you a reviewed draft PR. On your go-ahead (or straight on, in the cloud): `/ship-now` (draft PR, `Refs #N`) → `/review-loop` over that PR, each round committed and pushed to the same branch as it ends → a **Delivered comment** on the issue (issues flow) or a paired **draft** Open-Road PR (markdown flow). On a **cloud** session in a repo whose default branch's `.roadmap` says `verify: ready-for-review`, the code PR ends **marked ready** instead, so the repo's check runs on it, and the Delivered comment says what the check reported. `intent:now` at pick-up is the only intent it writes — *work on #41* is the owner saying the item is current — and it never writes `next`, `later` or `idea`, and never closes an issue — `/roadmap-done` does that once you have merged the PR. Say "don't wait for me to test" to run straight through on a Mac, or "stop for me to test" to keep the gate in the cloud. |
+| [`roadmap-item`](roadmap-item/SKILL.md) | `work on #41` / `work on RM-25` / `/roadmap-item #41` | Picks up a roadmap item by bare id and builds it in whichever code repo you're standing in. Reads the repo's `.roadmap` and follows one of two flows: **`kind: github-issues`** ([`issues.md`](roadmap-item/issues.md)) — the item is an issue on the code repo, a migrated one also answers to its old `RM-NN` alias, and the skill **posts a start comment, adds `in-progress` and sets `intent:now` the moment the item resolves** — before reading it in depth, before any question and before branching — so the pick-up is visible from any machine within its first minute and the board stops drawing work-in-hand as queued; or **Open-Road markdown** ([`markdown.md`](roadmap-item/markdown.md)) — resolves the project from the pointer (or a companion repo's remote against each item's `repos:`). Either way: read the item and its authorities, then — on the issues flow — **post a reviewed spec on the issue before any code** ([`spec.md`](roadmap-item/spec.md)), which **stops for you only when it asks a question, changes what you see, is high-tier or is L**, on every surface, and never builds on its defaults; on the markdown flow, ask only if the item is too thin. **Where the project has a manager session** (Sidebar names one, or `ListAgents` lists `<repo>-Mgr`), a question only you can answer goes to it with `SendMessage` rather than to you; the spec stop and permission prompts stay in the session's own chat. Then branch off the freshly fetched default branch, implement, **build and run the unit tests**, then straight on, on every surface — there is no stop for you to test before the PR: `/ship-now` (draft PR, `Refs #N`) → `/review-loop` over that PR, each round committed and pushed to the same branch as it ends → a **Delivered comment** on the issue whose **Try it** says, by lane, what there is to try — steps for `play`, screenshots for `look`, nothing for `logic` — for the project's manager to decide whether it needs you (issues flow) or a paired **draft** Open-Road PR (markdown flow). On a **cloud** session in a repo whose default branch's `.roadmap` says `verify: ready-for-review`, the code PR ends **marked ready** instead, so the repo's check runs on it, and the Delivered comment says what the check reported. `intent:now` at pick-up is the only intent it writes — *work on #41* is the owner saying the item is current — and it never writes `next`, `later` or `idea`, and never closes an issue — `/roadmap-done` does that once you have merged the PR. Tell any session on the item you tried it, and it records a `verified`, `by: owner` stage. |
 | [`roadmap-checkin`](roadmap-checkin/SKILL.md) | `/roadmap-checkin` | For a session **already mid-way through an item** that never announced itself — a pick-up from before the roadmap moved to issues, one made by hand, or one **teleported down from the web**, where the issue still names claude.ai as the machine and links to a copy that has stopped moving. Works out the issue (an id you were given first, then the branch, then asks), gathers the real state from git and any PR, posts the start comment with that state, adds `in-progress` and sets `intent:now`. Builds nothing — and afterwards, only on your own words that you tested it, records a `verified`, `by: owner` stage comment. |
 | [`roadmap-new`](roadmap-new/SKILL.md) | `/roadmap-new` | Creates a roadmap item as an issue on the current code repo: searches for duplicates first, composes *Why / Scope / Done when* with a `Depends on:` line only when there are dependencies, and labels it `roadmap` plus an intent set from what is actually happening: **`intent:now` when this session is already building the thing the item describes**, and it then hands off to `/roadmap-checkin` to post the start comment and add `in-progress`; `intent:idea` when you say park it; `intent:later` otherwise. Raising an item for work already under way no longer files it as though nobody had started. |
 | [`roadmap-edit`](roadmap-edit/SKILL.md) | `/roadmap-edit` | Changes one item exactly as you instruct — retitle, rewrite a section, change `Depends on:`, set intent (`make #41 next`), close as done or not planned. One named edit per change, echoed back. Intent is never inferred from a merged PR, a green build or a Delivered comment. |
@@ -97,7 +97,7 @@ exists, a green build, a merged PR and a passing review say nothing about who is
 ### Where it is in between — the stage comment
 
 The three marks say an item is **in hand**; the Delivered comment and the close say it is
-**finished**. The middle — waiting for you to test, reviewed clean, verified on the Mac — is one more
+**finished**. The middle — reviewed clean, verified by a run or by you — is one more
 comment kind, `<!-- sidebar:stage -->`, in the shape Sidebar's
 [`docs/item-flow.md`](https://github.com/saintsim/Sidebar/blob/main/docs/item-flow.md) settles:
 
@@ -106,7 +106,7 @@ comment kind, `<!-- sidebar:stage -->`, in the shape Sidebar's
 **Reviewed** · round 3 · clean
 
 ```yaml
-stage: reviewed      # testing | reviewed | verified
+stage: reviewed      # reviewed | verified
 verdict: clean       # reviewed: clean | findings | failed — verified: clean | failed
 round: 3             # reviewed only
 sha: 4f2a9c1         # the commit this was measured at — required
@@ -119,15 +119,14 @@ Fable returned CLEAN after three rounds.
 
 | `stage` | Written by | When |
 | --- | --- | --- |
-| `testing` | `roadmap-item` | Gate 2, as it hands back for you to test — only when the gate runs: a Mac, or a cloud session asked to stop |
 | `reviewed` | `review-loop` | once the reviewed code is on a PR whose item resolves — inside `roadmap-item` or run by hand |
 | `verified`, `by: swift-verify` | `swift-verify`, `swift-verify-ui` | the end of a run, or `swift-verify-ui`'s first red UI suite, on a clean tree |
 | `verified`, `by: owner` | the session you tell — `roadmap-item`, `review-loop` or `roadmap-checkin` | your saying you tested it and it is good (`clean`), or reporting a problem (`failed`) |
 
-**`by: owner` is written only on your words** — the go-ahead at Gate 2, or "tested it, it's good"
-in any session on the item later. Verification is yours, like intent: a green build, a clean
-review, a passing `swift-verify`, a green ready-for-review check or a skipped Gate 2 never writes
-it.
+**`by: owner` is written only on your words** — "tried it, it's good", or a problem, in any
+session on the item. Verification is yours, like intent: a green build, a clean review, a passing
+`swift-verify`, a green ready-for-review check or a Delivered comment never writes it. Nothing
+writes `testing` any more: Gate 2, its writer, went in #46.
 
 **Every stage carries its `sha`, and nothing is ever posted to say *back to building*.** The board
 derives **awaiting your verification** — the state where the ball is in your court — from the latest
@@ -161,21 +160,20 @@ issues:   work on #41   → resolve issue
                         → start comment + in-progress + intent:now   ← the three marks, first
                         → read issue + deps + CLAUDE.md + the code it touches
                         → spec comment → /plan-review spec → STOP if it needs you
-                        → branch 41-<slug> → implement → build + test
-                        → stage: testing → STOP, you test (a Mac only)
-          (go-ahead)    → stage: verified, by: owner (only after that stop)
+                        → branch 41-<slug> → implement → build + test   ← no stop to test
                         → /ship-now (draft PR, Refs #41; the PR named on the issue)
                         → /review-loop over that PR → each round committed + pushed
                         → stage: reviewed
                         → marked ready + its check read (verify: ready-for-review repos only)
-                        → Delivered comment, the PR on its own line
+                        → Delivered comment, the PR on its own line, then Try it by lane
                         → in-progress off; intent:now stays; the issue stays open
+          you try it    → stage: verified, by: owner (only on your words)
           you merge     → /roadmap-done → proves the merge → closed as completed
                         → intent:now cleared; the state is what says done
 
 markdown: work on RM-25 → resolve project (.roadmap, else repos:) → read item + conventions
-                        → branch rm-25-<slug> → implement → build + test → STOP, you test (a Mac only)
-          (go-ahead)    → /ship-now (draft code PR) → /review-loop over that PR
+                        → branch rm-25-<slug> → implement → build + test
+                        → /ship-now (draft code PR) → /review-loop over that PR
                         → Open-Road draft PR: intent done, evidence, README row, next item
 ```
 

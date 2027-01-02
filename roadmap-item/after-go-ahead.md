@@ -1,15 +1,14 @@
-# roadmap-item — after the go-ahead, on the **Open-Road markdown** flow
+# roadmap-item — ship, review and record, on the **Open-Road markdown** flow
 
-**This file is the markdown flow only.** It is read on the user's go-ahead at Gate 2 (or straight
-away when the gate was skipped — a cloud session, or an opening message that waived it) after
-`markdown.md`, and it runs **to the end without stopping to ask** — never "shall I ship?", never
+**This file is the markdown flow only.** It is read straight after `markdown.md` §7's
+commit, and it runs **to the end without stopping to ask** — never "shall I ship?", never
 "shall I push the review's fixes?". Its section numbers and `§` references continue from
 **`markdown.md`**. A roadmap kept as GitHub Issues never reaches this
 file — that flow finishes in `issues.md` §9 — which matters because the two differ on intent: the
 ban on writing `now` at pick-up below is the markdown flow's rule, and the issues flow deliberately
 does the opposite. The resolution, conventions and shared-checkout rules still apply.
 
-## 8. On the go-ahead — ship, review, then the roadmap
+## 8. Ship, review, then the roadmap
 
 **`/ship-now` runs first, then `/review-loop`**, the same order as the issues flow and for the same
 reason: the review then reads the diff on a **draft** PR rather than a working tree, and a session
@@ -147,8 +146,8 @@ If the code PR changes materially in review, revisit the roadmap PR before it me
 ## Final report
 
 Report the item and what shipped; the code branch and **draft PR URL**; the verification actually
-run, with results; the review-loop verdict; on a run that skipped Gate 2, everything `markdown.md`
-§7 would have reported — above all **decisions and open points** and **how to try it** — since this
+run, with results; the review-loop verdict; what changed, by file or area; **how to try it** —
+what to run, open, look at; above all **decisions and open points** — since this
 report is the first time the owner sees the work; the Open-Road branch and **draft PR URL**; the
 item promoted to `next` and why; anything deferred or out of scope; and that **both PRs are drafts —
 the code PR marked ready instead on a cloud session where its repo opts in, with its check's result

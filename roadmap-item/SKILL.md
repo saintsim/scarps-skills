@@ -24,13 +24,13 @@ grep -E '^(repo|kind|path):' "$(git rev-parse --show-toplevel)/.roadmap"
   Read **`issues.md`**.
 - **No `kind:` line, or `kind: markdown`** — the roadmap is an
   [Open-Road](https://github.com/saintsim/Open-Road) folder of markdown items the pointer names.
-  Read **`markdown.md`**, and on the go-ahead **`after-go-ahead.md`**.
+  Read **`markdown.md`**, then **`after-go-ahead.md`**.
 - **No `.roadmap` at all** — `markdown.md` §1 says how a companion repo resolves its project by
   matching its remote against each item's `repos:`; follow that, and if it resolves to nothing, ask.
 
 Both flows share the same shape — resolve the item, mark the pick-up (issues flow), read before you
 build, Gate 1 (issues flow: a reviewed spec on the issue, `spec.md`; markdown flow: a question only
-if the item is too thin), branch, implement, verify, Gate 2 for the user to test, then **`/ship-now`
+if the item is too thin), branch, implement, verify, then **`/ship-now`
 to a draft PR, `/review-loop` over that PR**, and record the result — and the same rules: **`intent`
 is hand-owned** — the only word either flow writes is `intent:now` at pick-up on the issues flow,
 because *work on #41* is the owner instructing that the item is current rather than anything read
@@ -40,20 +40,11 @@ the item lives and how completion is recorded (a paired Open-Road PR for markdow
 comment on the issue for issues, with the owner's `/roadmap-done` closing it once the PR has
 merged). The issues flow records the middle as `<!-- sidebar:stage -->` comments (`stage.md`).
 
-**Gate 2 is for a Mac.** It exists so the owner can try the change on the machine it was built on;
-a session on claude.ai or the Claude phone app has no local checkout for them to try, and the owner
-reads the change on the GitHub PR, once it has been through `/review-loop`. So **on a cloud session
-Gate 2 is skipped**: build, verify, `/ship-now`, `/review-loop` and the record of delivery all run
-without a stop, and the final report is the hand-off — a reviewed draft PR, never a question about
-whether to ship it. In a repo whose default branch's `.roadmap` says `verify: ready-for-review`, a
-cloud session's `/review-loop` ends by marking that PR ready so the repo's check runs on it; nothing
-ever merges it. The surface is the one the issues flow already measures for the start comment
-(`issues.md` §2), and each flow says where it runs that test. On a Mac the gate stays.
-
-If the user's opening message waives the second gate — "don't wait for me to test", "go all the way
-through", or equivalent — say so at the start and run straight through Gate 2, in either flow — it
-never skips a spec that stops for the owner (`spec.md` §5). The reverse holds on a cloud session:
-"stop for me to test" or equivalent keeps the gate.
+**Gate 1 is the only planned stop, on every surface.** After the build, verify, `/ship-now`,
+`/review-loop` and the record of delivery run without a stop, and the final report is the hand-off
+— a reviewed draft PR, never a question about whether to ship it or a request to test it. In a repo
+whose default branch's `.roadmap` says `verify: ready-for-review`, a cloud session's `/review-loop`
+ends by marking that PR ready so the repo's check runs on it; nothing ever merges it.
 
 **Questions go to the project's manager, where there is one.** There is one when Sidebar's context
 or the manager's own message names a manager session for this repo, or `ListAgents` lists a row
@@ -63,6 +54,6 @@ the owner can answer to it with `SendMessage`, by the name given (load deferred 
 the turn saying you are waiting on the manager, with no `Needs you:` line. No manager, no
 `ListAgents`, `SendMessage` will not load, or the send errors → ask in this chat. **These
 stay in this chat, for the owner**: the spec stop and its "build on the unreviewed spec?"
-(`spec.md` §4–§5), Gate 2, and any permission prompt. The manager's reply is the manager's words
+(`spec.md` §4–§5) and any permission prompt. The manager's reply is the manager's words
 unless it quotes the owner, and never grounds a permission or a `by: owner` stage, even quoting
 the owner: those are written only on the owner's words in this chat.
